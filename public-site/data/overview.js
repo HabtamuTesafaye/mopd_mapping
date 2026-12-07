@@ -23,11 +23,17 @@ ATLAS.bridges.push(
   ["timeseries:adm", "portal:uoa", "becomes a scoped role"],
   ["classic:org", "portal:org", "extends down to woreda"],
   ["classic:audit", "portal:aud", "becomes the Auditor's view"],
-  ["timeseries:aud", "portal:aud", "becomes the Auditor's view"]
+  ["timeseries:aud", "portal:aud", "becomes the Auditor's view"],
+  ["pimis:org", "portal:org", "same government tree"],
+  ["pimis:user", "portal:uoa", "could share one login"],
+  ["pimis:results", "portal:ind", "indicators could join the registry"],
+  ["pimis:progress", "portal:mer", "progress could feed M&E"],
+  ["pimis:report", "portal:rep", "reports could be shared"],
+  ["timeseries:prj", "pimis:project", "same idea: a project list"]
 );
 
 ATLAS.overview = {
-  order: ["classic", "portal", "timeseries"],
+  order: ["classic", "portal", "timeseries", "pimis"],
   idea: {
     headline: "Define each indicator once, collect it where it happens, and trust it everywhere.",
     text: "A woreda enters its value. Its own validator checks it. The level above approves it. From then on the same number feeds the national scorecard and the national statistics, and can be shared with other institutions, without anyone retyping it."
@@ -53,5 +59,5 @@ ATLAS.overview = {
     ["Zone", "Another level in the organization tree."],
     ["Woreda", "Where data starts. Some indicators already count woredas."]
   ],
-  notCarried: ["Time-Series projects", "Admas AI assistant", "Classic score bands"]
+  notCarried: ["Admas AI assistant", "Classic score bands", "PIMIS runs separately today; its links to the Portal are proposals"]
 };

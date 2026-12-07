@@ -26,7 +26,7 @@ jobs:
 
       - name: Block internal details from going public
         run: |
-          if grep -RInE 'mopd\.gov\.et|/api/v1|FDRE-KPI' public-site; then
+          if grep -RInE 'mopd\.gov\.et|mons\.gov\.et|/api/v1|/api/|FDRE-KPI' public-site; then
             echo "::error::public-site contains internal addresses or codes. Remove them before deploying."
             exit 1
           fi

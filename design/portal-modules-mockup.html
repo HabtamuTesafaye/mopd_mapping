@@ -56,7 +56,7 @@ p{margin:0}
 .home{max-width:1060px;margin:0 auto;padding-block:40px 64px}
 .home h1{font-size:clamp(26px,4vw,36px);font-weight:800}
 .home .sub{color:var(--ink-2);margin-top:6px;font-size:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:28px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:28px}
 .tile{text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:20px;display:grid;gap:8px;align-content:start;min-height:168px;position:relative}
 .tile:hover{border-color:var(--brand)}
 .tile .ic{width:40px;height:40px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
@@ -164,6 +164,7 @@ label.f small{font-weight:400;color:var(--ink-2)}
       <li>Data entry starts from your tasks ("due by"), not from choosing a structure, a level and an indicator.</li>
       <li>Plain words: Structures instead of Taxonomy, no internal codes on everyday screens, counts on what needs action.</li>
       <li>Nothing about permissions changes. It reuses the roles the Portal already has.</li>
+      <li>PIMIS (public investment) appears as one more module behind the same login, instead of a separate site. Try "Project preparer".</li>
     </ul>
   </details>
 </section>
@@ -177,7 +178,8 @@ const IC={
  review:'<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>',
  setup:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>',
  analyse:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
- admin:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M17 11h4M19 9v4"/></svg>'
+ admin:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M17 11h4M19 9v4"/></svg>',
+ invest:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>'
 };
 /* Modules and their short menus */
 const MODULES={
@@ -185,7 +187,8 @@ const MODULES={
  review:{name:"Review and approve",icon:"review",text:"Check, approve or return what others submitted.",menu:["To review","Revision requests","Indicator approvals","Done"]},
  setup:{name:"Set up",icon:"setup",text:"Indicators, structures, who reports what, and when.",menu:["Indicators","Structures","Who reports what","Reporting windows","Metadata"]},
  analyse:{name:"Analyse",icon:"analyse",text:"Results against targets, statistics and data quality.",menu:["Overview","By organization","Statistics","Data quality","Reports"]},
- admin:{name:"Administer",icon:"admin",text:"People, roles, connections and the audit trail.",menu:["People","Roles","Connections","Data sharing","Audit trail","Settings"]}
+ admin:{name:"Administer",icon:"admin",text:"People, roles, connections and the audit trail.",menu:["People","Roles","Connections","Data sharing","Audit trail","Settings"]},
+ invest:{name:"Public investment",icon:"invest",text:"Projects from concept note to evaluation (today's PIMIS).",menu:["My projects","Waiting for me","Funds and warrants","Progress reports","Portfolio","Lessons"]}
 };
 /* Personas map to the Portal's existing roles */
 const PERSONAS=[
@@ -193,9 +196,10 @@ const PERSONAS=[
  {id:"validator",label:"Validator",who:"Dawit, Zone",init:"DA",roles:"M&E Validator, M&E Approver",modules:["review","report"]},
  {id:"setup",label:"Setup manager",who:"Hana, Ministry",init:"HA",roles:"Registry Manager, Taxonomy Manager",modules:["setup","analyse"]},
  {id:"analyst",label:"Analyst",who:"Yonas, Federal",init:"YO",roles:"M&E Analyst, Time-Series Analyst",modules:["analyse"]},
- {id:"admin",label:"Org admin (many roles)",who:"Admin, Ministry",init:"AD",roles:"Organization Administrator",modules:["report","review","setup","analyse","admin"]}
+ {id:"preparer",label:"Project preparer",who:"Selam, Ministry",init:"SE",roles:"Project Preparer (PIMIS)",modules:["invest"]},
+ {id:"admin",label:"Org admin (many roles)",who:"Admin, Ministry",init:"AD",roles:"Organization Administrator",modules:["report","review","invest","setup","analyse","admin"]}
 ];
-const COUNTS={report:"12 due",review:"5 to review",setup:"",analyse:"",admin:""};
+const COUNTS={report:"12 due",review:"5 to review",invest:"2 waiting",setup:"",analyse:"",admin:""};
 const TASKS=[
  {id:1,kpi:"Households with access to clean water",unit:"Percent",period:"2019 Q1",due:"Due in 4 days",group:"Due this week",status:"todo",target:"62",prev:[48,51,55,58]},
  {id:2,kpi:"Children enrolled in primary school",unit:"Number",period:"2019 Q1",due:"Due in 4 days",group:"Due this week",status:"draft",target:"18400",prev:[16900,17200,17800,18100]},
@@ -251,6 +255,7 @@ function page(){
   if(state.mod==="report"&&state.item===0) return state.task?entry(state.task):tasks();
   if(state.mod==="review"&&state.item===0) return review();
   if(state.mod==="analyse"&&state.item===0) return analyse();
+  if(state.mod==="invest"&&state.item===0) return projects();
   if(state.mod==="setup") return setup(item);
   return `<h1>${esc(item)}</h1><p class="sub">This screen keeps the content of today's Portal page, inside the ${esc(M.name)} module.</p>`;
 }
@@ -284,6 +289,14 @@ function review(){
   return `<h1>To review</h1><p class="sub">Values from the organizations below you, waiting for your check.</p>
    <div class="rows" style="margin-top:18px">${REVIEW.map(r=>`<div class="row" data-rev="${r.id}"><b>${esc(r.kpi)}</b><small>${esc(r.from)}, ${esc(r.period)}: ${esc(r.value)} against a target of ${esc(r.target)}</small>
     <span class="st" style="display:flex;gap:8px"><button class="btn danger" type="button" data-return="${r.id}">Return</button><button class="btn primary" type="button" data-approve="${r.id}">Approve</button></span></div>`).join("")}</div>`;
+}
+function projects(){
+  const stages=["Concept note","Feasibility","Budget","Implementation plan","Under way","Review","Evaluation"];
+  const P=[["Rural water supply, phase 2","Concept note","Returned with notes: add cost by year","back"],["Regional road upgrade","Feasibility","Draft saved","draft"],["District hospital extension","Implementation plan","Waiting for MoNS opinion","todo"],["Irrigation scheme","Under way","Q1 progress report due in 6 days","draft"],["School construction package","Review","Mid-term review accepted","done"]];
+  return `<h1>My projects</h1><p class="sub">Every project your ministry owns, by stage. The concept note window is open until the end of the quarter.</p>
+   <div class="chips" role="list" aria-label="Stages">${stages.map(s=>`<span role="listitem" class="pill todo">${s}</span>`).join("")}</div>
+   <div class="rows" style="margin-top:18px">${P.map(p=>`<div class="row"><b>${esc(p[0])}</b><small>${esc(p[1])}: ${esc(p[2])}</small><span class="st pill ${p[3]}">${esc(p[1])}</span></div>`).join("")}</div>
+   <p class="note">Same login and organization tree as the rest of the Portal. Indicators from each project's results chain can join the national registry, and quarterly progress can feed M&amp;E.</p>`;
 }
 function analyse(){
   const k=[["Indicators on track","64%","On track",64,"done"],["At risk","11 indicators","At risk",22,"risk"],["Reported on time","78%","Needs attention",78,"draft"],["Data quality","65","Needs attention",65,"draft"]];

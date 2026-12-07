@@ -38,7 +38,7 @@ Live site: https://habtamutesafaye.github.io/mopd_mapping/
 6. In `data/overview.js`, add `bridges` for parts that live in another system, for example `["newsys:indicator", "portal:ind", "joins the registry"]`, and add the id to `order`.
 7. Preview locally (below), then commit and push.
 
-Keep the public files free of internal web addresses, API paths and real figures. The deploy stops if it finds `mopd.gov.et`, `/api/v1` or KPI codes.
+Keep the public files free of internal web addresses, API paths and real figures. The deploy stops if it finds `mopd.gov.et`, `mons.gov.et`, `/api/` paths or KPI codes.
 
 ## Preview locally
 

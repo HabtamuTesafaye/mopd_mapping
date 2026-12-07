@@ -286,7 +286,18 @@
         const c = cells[sid]; if (!c) return;
         const s = SYS.get(sid); const ls = wrapText(c.names.join(", "), 34);
         nodes.push({ id: `${ri}-${sid}`, key: c.key, x: x(ci), y, w: CW, h: hgt, t: ls[0], s: [...ls.slice(1), ...(c.sub ? [c.sub] : [])], c: s.color, k: sid === HUB.id });
-        if (sid !== HUB.id) edges.push([`${ri}-${sid}`, `${ri}-${HUB.id}`, "", { c: "var(--ink-2)" }]);
+        if (sid !== HUB.id) {
+          const hi = cols.indexOf(HUB.id), far = Math.abs(ci - hi) > 1;
+          let o = { c: "var(--ink-2)" };
+          if (far) {
+            /* Not next to the hub: run along the gap under this row so the line never crosses the boxes in between. */
+            const right = ci > hi, yg = y + hgt + 7;
+            const sx = right ? x(ci) : x(ci) + CW, sy = y + hgt - 10;
+            const hx = right ? x(hi) + CW + 2 : x(hi) - 2, hy = y + hgt - 10, k = right ? -1 : 1;
+            o.d = `M${sx},${sy} C${sx + k * 20},${sy} ${sx + k * 20},${yg} ${sx + k * 40},${yg} L${hx - k * 40},${yg} C${hx - k * 20},${yg} ${hx - k * 20},${hy} ${hx},${hy}`;
+          }
+          edges.push([`${ri}-${sid}`, `${ri}-${HUB.id}`, "", o]);
+        }
       });
       y += hgt + 14;
     });
@@ -319,7 +330,8 @@
       nodes = nodes.concat(systemNodes(s, ox, CL_TOP).map((n) => Object.assign(n, { id: n.key })));
       edges = edges.concat(systemEdges(s, true).map(([a, b, lab, o]) => {
         const oo = Object.assign({}, o);
-        if (oo.d) { oo.d = shiftPath(oo.d, ox, CL_TOP); oo.lx = (oo.lx || 0) + ox; oo.ly = (oo.ly || 0) + CL_TOP; }
+        if (oo.d) oo.d = shiftPath(oo.d, ox, CL_TOP);
+        if (oo.lx !== undefined) { oo.lx += ox; oo.ly += CL_TOP; }
         return [a, b, lab, oo];
       }));
       ox += W + CL_GAP;
