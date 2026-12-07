@@ -1,10 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DPMES System Map</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
 /* Layout: one reading column (max 1080px) with a sticky section bar; diagrams and tables scroll inside their own frames. */
 :root{
   --bg:#f5f7f6; --surface:#ffffff; --sunken:#edf1ef; --line:#d7dfdb; --fg:#14201c; --muted:#5a6a64;
@@ -211,6 +219,8 @@ footer{padding-block:48px;color:var(--muted);font-size:13px}
 html{scroll-behavior:smooth;scroll-padding-top:60px}
 </style>
 
+</head>
+<body>
 <header>
   <div class="wrap">
     <div class="eyebrow">Developer onboarding</div>
@@ -835,3 +845,5 @@ function route(){
 }
 addEventListener('hashchange',route);route();
 </script>
+</body>
+</html>
