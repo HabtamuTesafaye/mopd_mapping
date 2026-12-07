@@ -201,6 +201,16 @@ table.matrix tr.grp td{background:var(--sunken);font:600 11px var(--f-body);lett
 .d-view{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
 .chk{font-size:10px;font-weight:600;color:var(--muted);margin-left:6px}
 .muted{color:var(--muted)}
+
+.where3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.where3{grid-template-columns:1fr}}
+.w3{padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:0 10px 10px 0;background:var(--surface)}
+.w3 b{font:600 15px var(--f-display);margin-right:8px}
+.w3 .ro,.w3 .rw{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sunken);color:var(--muted)}
+.w3 .rw{background:var(--accent-soft);color:var(--accent)}
+.w3 p{font-size:13.5px;color:var(--muted);margin-top:6px}
+@media(max-width:1000px){.lane[style*="repeat(6"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:820px){.lane[style*="repeat(6"],.lane[style*="repeat(3"]{grid-template-columns:1fr!important}}
 /* why + idea */
 .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:900px){.why{grid-template-columns:1fr}}
@@ -558,17 +568,36 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}
 </section>
 <section id="t-flow">
   <div class="sec-head"><span class="num">02</span><h2>How it works</h2>
-    <p>Three kinds of user and a simple path from setup to analysis.</p></div>
-  <div class="flowcard">
-    <ol class="lane">
-      <li style="--c:var(--adm)"><b>Administrator sets up</b><span>Creates topics (16 pillars such as Green Legacy or the National Wheat Program), categories and a large set of indicators.</span></li>
-      <li style="--c:var(--acc)"><b>Assigns managers</b><span>Each Category Manager is given categories and projects. Their access covers only those.</span></li>
-      <li style="--c:var(--ana)"><b>Importers enter values</b><span>Data Importers record values by frequency: annual, quarterly, monthly (weekly and daily also appear in the explorer).</span></li>
-      <li style="--c:var(--fw)"><b>Values are verified</b><span>The overview reports a verification rate, so values go through a verify step before they count.</span></li>
-      <li style="--c:var(--me)"><b>People analyse</b><span>Overview charts, the Data Explorer (filter and export to Excel) and Admas AI, a chat assistant over the data.</span></li>
-    </ol>
-    <p class="note">The importers' own data entry screens weren't visible from the Administrator account. The verification path is inferred from the overview figure.</p>
+    <p>Data doesn't go in through the Explorer. Importers upload files on their own dashboard, and a Category Manager approves each submission before it counts. Confirmed from the site's scripts.</p></div>
+
+  <div class="where3">
+    <div class="w3" style="--c:var(--ana)"><b>Data Explorer</b><span class="ro">Read only</span><p>Pick topics, categories and indicators, then view or export their values.</p></div>
+    <div class="w3" style="--c:var(--ana)"><b>Indicator page</b><span class="ro">Read only</span><p>One indicator's values by year, quarter, month or week, with target, performance and a verified flag.</p></div>
+    <div class="w3" style="--c:var(--acc)"><b>Importer Dashboard</b><span class="rw">Data enters here</span><p>Only for the Data Importer role. Upload files, propose indicators, follow your submissions.</p></div>
   </div>
+
+  <div class="flowcard" style="margin-top:14px">
+    <div class="fc-head"><h3>Set-up</h3><p>Before any value can be entered.</p></div>
+    <ol class="lane" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <li style="--c:var(--adm)"><b>Administrator builds the catalogue</b><span>Topics (16 pillars), categories and indicators.</span></li>
+      <li style="--c:var(--acc)"><b>Importers can propose indicators</b><span>A proposal goes to the Category Manager. Only verified indicators can receive data.</span></li>
+      <li style="--c:var(--adm)"><b>Managers get their categories</b><span>Each Category Manager is assigned categories and projects, and reviews only those.</span></li>
+    </ol>
+  </div>
+
+  <div class="flowcard">
+    <div class="fc-head"><h3>Data entry, step by step</h3><p>On the Importer Dashboard.</p></div>
+    <ol class="lane" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+      <li style="--c:var(--ana)"><b>1. Pick</b><span>Category, then a verified indicator. Single mode is one indicator; multiple mode is several in one file.</span></li>
+      <li style="--c:var(--ana)"><b>2. Template</b><span>Download the sample template for that type of data and fill it in.</span></li>
+      <li style="--c:var(--ana)"><b>3. Upload and preview</b><span>The system reads and checks the file and shows what it found. Nothing is saved yet.</span></li>
+      <li style="--c:var(--acc)"><b>4. Submit</b><span>Each indicator becomes a pending submission. Bulk files report how many rows were validated.</span></li>
+      <li style="--c:var(--adm)"><b>5. Manager decides</b><span>The Category Manager approves or declines. The reviewer is recorded.</span></li>
+      <li style="--c:var(--fw)"><b>6. Visible</b><span>Approved values appear in the Explorer, the indicator pages and the overview charts.</span></li>
+    </ol>
+    <p class="note">There is no grid for typing values by hand: both modes ask for a file. The manager's approval screen wasn't visible from the Administrator account.</p>
+  </div>
+  
 </section>
 
 </main>
@@ -870,9 +899,9 @@ drawER('tssvg',960,560,[
  {id:'top',x:20,y:20,w:250,h:58,t:'Topic',s:['16 pillars, e.g. Green Legacy'],c:'var(--ana)'},
  {id:'cat',x:20,y:140,w:250,h:58,t:'Category',s:['sector · National / Regional'],c:'var(--ana)'},
  {id:'ind',x:20,y:260,w:250,h:90,t:'Indicator',s:['code · title ENG / AMH','frequency · unit · data_type','parent → Indicator (sub-indicators)'],c:'var(--ana)',k:1},
- {id:'val',x:340,y:260,w:240,h:90,t:'Values',s:['AnnualData · QuarterData','MonthData (weekly, daily in Explorer)','one row per indicator × period'],c:'var(--fw)',k:1},
+ {id:'val',x:340,y:260,w:240,h:90,t:'Values',s:['AnnualData · QuarterData','MonthData (weekly, daily in Explorer)','submission: pending → approved'],c:'var(--fw)',k:1},
  {id:'mgr',x:640,y:140,w:290,h:58,t:'Category Manager',s:['assigned categories + projects'],c:'var(--acc)'},
- {id:'imp',x:640,y:260,w:290,h:58,t:'Data Importer',s:['enters values'],c:'var(--acc)'},
+ {id:'imp',x:640,y:260,w:290,h:58,t:'Data Importer',s:['uploads files · proposes indicators'],c:'var(--acc)'},
  {id:'prj',x:640,y:400,w:290,h:58,t:'Project → Sub-project',s:['Energy · Irrigation · Road'],c:'var(--me)'},
  {id:'doc',x:20,y:420,w:250,h:58,t:'Document',s:['topic · category · type · status'],c:'var(--me)'},
  {id:'kpi',x:340,y:420,w:240,h:58,t:'KPIRecord',s:['same model name as Classic'],c:'var(--fw)',dash:1},
@@ -881,7 +910,7 @@ drawER('tssvg',960,560,[
  ['top','cat','1 → many'],['cat','ind','1 → many'],['ind','val','1 → many'],
  ['adm','mgr','creates'],['mgr','cat','assigned to'],
  ['mgr','prj','assigned to',{d:'M930,169 C958,169 958,429 932,429',lx:950,ly:372,anchor:'end'}],
- ['mgr','imp','oversees',{dash:1}],['imp','val','enters'],
+ ['mgr','imp','approves uploads'],['imp','val','uploads'],
  ['doc','cat','tagged with',{d:'M20,449 C4,449 4,169 18,169',lx:140,ly:395}]
 ]);
 
