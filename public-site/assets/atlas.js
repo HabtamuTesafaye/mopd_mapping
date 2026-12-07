@@ -9,6 +9,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ICON_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.9 2.9 6.1-6.3"/></svg>';
+  const ICON_EYE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 8s2.4-4.4 6.4-4.4S14.4 8 14.4 8s-2.4 4.4-6.4 4.4S1.6 8 1.6 8z"/><circle cx="8" cy="8" r="1.9"/></svg>';
   const PALETTE = ["--l-1", "--l-2", "--l-3", "--l-4", "--l-5", "--l-6"];
 
   /* ---------- model ---------- */
@@ -207,7 +209,7 @@
         ${extras}
         <section class="block" id="sys-${id}-pages"><h2>Pages</h2><p class="lead">What each screen is for. Click one for details.</p><div class="pages">${pages}</div></section>
         <section class="block" id="sys-${id}-roles"><h2>Roles</h2><div class="roles">${roles}</div></section>
-        ${s.matrix ? `<section class="block" id="sys-${id}-access"><h2>Who sees what</h2><p class="lead">A filled dot means the role can act on the page. A ring means view only.</p><div class="frame scroll"><table class="matrix">${matrix(s)}</table></div></section>` : ""}
+        ${s.matrix ? `<section class="block" id="sys-${id}-access"><h2>Who sees what</h2><p class="lead acc-key"><span class="acc act">${ICON_CHECK}</span> can open the page and act on it <span class="acc see">${ICON_EYE}</span> can open it to view only. Empty means the page is hidden for that role.</p><div class="frame scroll"><table class="matrix">${matrix(s)}</table></div></section>` : ""}
       </div>
     </section>`;
   }
@@ -219,7 +221,7 @@
       groups.map((g) => `<tr class="grp"><th colspan="${cols.length + 1}">${esc(g)}</th></tr>` + s.pages.filter((p) => p.group === g).map((p) =>
         `<tr><td><button type="button" data-open="${p.key}">${esc(p.name)}</button></td>${cols.map(([k, n]) => {
           const a = (p.access || {})[k];
-          return `<td>${a === "F" ? `<span class="dot full" title="${esc(n)} can act"></span>` : a === "V" ? `<span class="dot view" title="${esc(n)} can view"></span>` : ""}</td>`;
+          return `<td>${a === "F" ? `<span class="acc act" title="${esc(n)} can act">${ICON_CHECK}<span class="vh">Can act</span></span>` : a === "V" ? `<span class="acc see" title="${esc(n)} can view">${ICON_EYE}<span class="vh">View only</span></span>` : ""}</td>`;
         }).join("")}</tr>`).join("")).join("") + "</tbody>";
   }
 
@@ -458,7 +460,7 @@
 
   /* ---------- routing ---------- */
   function show(viewId) {
-    $$(".view").forEach((v) => (v.hidden = v.id !== viewId));
+    $$("main > section.view").forEach((v) => (v.hidden = v.id !== viewId));
     $$("[data-nav]").forEach((a) => a.setAttribute("aria-current", a.dataset.nav === viewId ? "page" : "false"));
     document.body.dataset.view = viewId;
     if (viewId === "atlas" && !map.dataset.inited && map.getBoundingClientRect().width) { map.dataset.inited = "1"; home(); }
@@ -472,7 +474,7 @@
     }
     const el = document.getElementById(h);
     if (!el) { show("atlas"); return; }
-    const v = el.closest(".view"); show(v ? v.id : "atlas");
+    const v = el.closest("main > section.view"); show(v ? v.id : "atlas");
     if (v && el !== v) requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); else window.scrollTo(0, 0);
   }
   addEventListener("hashchange", route); route();
