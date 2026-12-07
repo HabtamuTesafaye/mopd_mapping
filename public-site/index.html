@@ -1,0 +1,837 @@
+<meta charset="utf-8">
+<title>DPMES System Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (max 1080px) with a sticky section bar; diagrams and tables scroll inside their own frames. */
+:root{
+  --bg:#f5f7f6; --surface:#ffffff; --sunken:#edf1ef; --line:#d7dfdb; --fg:#14201c; --muted:#5a6a64;
+  --accent:#0d6e5c; --accent-soft:#dcefe9;
+  --ana:#2f5fd0; --fw:#0d6e5c; --rep:#7a4bc4; --acc:#b86e0a; --adm:#c2410c; --me:#56657a;
+  --danger:#c0392b; --danger-soft:#fbe9e6;
+  --b-ri:#d92d20; --b-wp:#ef6f4f; --b-ip:#e0a100; --b-ot:#5fae2b; --b-ac:#0b6b33;
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1513; --surface:#151e1b; --sunken:#1b2622; --line:#2a3833; --fg:#e4ece9; --muted:#93a59e;
+  --accent:#4cc3a6; --accent-soft:#16342c;
+  --ana:#7ea2ff; --fw:#4cc3a6; --rep:#b593f0; --acc:#f0b04a; --adm:#fb8a5c; --me:#9fb0c4;
+  --danger:#ff8a7a; --danger-soft:#3a1d19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1513; --surface:#151e1b; --sunken:#1b2622; --line:#2a3833; --fg:#e4ece9; --muted:#93a59e;
+  --accent:#4cc3a6; --accent-soft:#16342c;
+  --ana:#7ea2ff; --fw:#4cc3a6; --rep:#b593f0; --acc:#f0b04a; --adm:#fb8a5c; --me:#9fb0c4;
+  --danger:#ff8a7a; --danger-soft:#3a1d19; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--f-body)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05}
+h2{font-size:24px;line-height:1.2}
+h3{font-size:16px}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.84em}
+code{background:var(--sunken);padding:1px 6px;border-radius:4px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header{padding-block:44px 28px;border-bottom:1px solid var(--line);background:var(--surface)}
+.eyebrow{font:600 11px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lede{max-width:66ch;color:var(--muted);margin-top:12px;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:12px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--bg)}
+
+/* sticky section bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.bar a{flex:none;text-decoration:none;color:var(--muted);font-size:13px;font-weight:500;padding:6px 10px;border-radius:6px}
+.bar a:hover{background:var(--sunken);color:var(--fg)}
+
+section{padding-block:48px 8px}
+.sec-head{display:grid;gap:6px;margin-bottom:22px;max-width:70ch}
+.sec-head .num{font:500 12px var(--f-mono);color:var(--muted)}
+.sec-head p{color:var(--muted)}
+.frame{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.pad{padding:20px}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--muted)}
+
+/* hierarchy strip */
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.chain div{padding:16px;border-right:1px solid var(--line);position:relative;min-width:0}
+.chain div:last-child{border-right:0;background:var(--accent-soft)}
+.chain b{display:block;font:600 28px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.chain span{font-size:13px;color:var(--muted)}
+.chain div:not(:last-child)::after{content:"›";position:absolute;right:-7px;top:50%;transform:translateY(-50%);background:var(--surface);color:var(--muted);font-size:16px;line-height:1;padding:2px 0;z-index:1}
+@media(max-width:640px){.chain{grid-template-columns:1fr}.chain div{border-right:0;border-bottom:1px solid var(--line)}.chain div:not(:last-child)::after{content:none}}
+.callout{margin-top:14px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:var(--accent-soft);font-size:14px}
+.callout b{font-family:var(--f-display)}
+
+/* diagram */
+svg text{font-family:var(--f-body);fill:var(--fg)}
+svg .t{font-weight:600;font-size:14px;font-family:var(--f-display)}
+svg .s{font-size:11.5px;fill:var(--muted)}
+svg .lbl{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+svg .node{fill:var(--surface);stroke-width:1.5}
+svg .e{fill:none;stroke:var(--muted);stroke-width:1.4}
+svg .e.k{stroke:var(--accent);stroke-width:2}
+svg .e.d{stroke-dasharray:5 4}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:6px}
+.legend i.p{border-top:1.5px solid var(--muted)}
+.legend i.d{border-top:1.5px dashed var(--muted)}
+
+/* calc */
+.calc{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.calc{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--sunken)}
+td.r,th.r{text-align:right}
+tr.sum td{font-weight:600;border-bottom:0}
+.formula{font-family:var(--f-mono);font-size:13px;background:var(--sunken);border-radius:8px;padding:12px 14px;line-height:1.7;overflow-x:auto}
+.steps{display:grid;gap:12px}
+.step{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.step h3{margin-bottom:4px}
+.step p{font-size:14px;color:var(--muted)}
+.pill{display:inline-block;font:600 11px var(--f-body);padding:2px 8px;border-radius:999px;color:#fff;vertical-align:middle}
+
+/* bands */
+.bands{display:flex;border-radius:8px;overflow:hidden;height:44px}
+.bands div{display:flex;flex-direction:column;justify-content:center;padding:0 10px;color:#fff;font-size:11.5px;line-height:1.25;min-width:0;overflow:hidden;white-space:nowrap}
+.bands div b{font-weight:600}
+.bands-axis{display:flex;justify-content:space-between;font:11px var(--f-mono);color:var(--muted);margin-top:6px}
+@media(max-width:640px){.bands div span{display:none}}
+
+/* cycle */
+.cycle{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;counter-reset:c}
+.cyc{padding:16px;border-radius:10px;background:var(--surface);border:1px solid var(--line);position:relative}
+.cyc::before{counter-increment:c;content:counter(c);font:600 12px var(--f-mono);color:var(--muted)}
+.cyc h3{margin:4px 0}
+.cyc p{font-size:13.5px;color:var(--muted)}
+.cyc .where{display:inline-block;margin-top:8px;font-size:12px;font-weight:500;color:var(--c)}
+
+/* explorer */
+.explorer{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.explorer{grid-template-columns:1fr}}
+.navlist{display:grid;gap:14px}
+.grp h4{margin:0 0 6px;font:600 11px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--gc)}
+.pg{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;color:var(--fg);padding:7px 10px;cursor:pointer;font:500 14px var(--f-body)}
+.pg:hover{background:var(--sunken)}
+.pg.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.pg .dot{width:7px;height:7px;border-radius:50%;background:var(--gc);flex:none}
+.pg .w{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--danger)}
+#detail,.detail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px)}
+#detail .route,.detail .route{font:12.5px var(--f-mono);color:var(--muted);margin-top:4px;word-break:break-all}
+#detail .desc,.detail .desc{margin:12px 0 4px;max-width:62ch}
+
+/* site switcher */
+.switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+@media(max-width:760px){.switch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+svg .cA{stroke:var(--fw)} svg .cB{stroke:var(--ana)} svg .cC{stroke:var(--rep)}
+svg .fA{fill:var(--fw)} svg .fB{fill:var(--ana)} svg .fC{fill:var(--rep)}
+svg .hd{font:700 13px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+svg .band-bg{fill:var(--sunken)}
+svg .eA{fill:none;stroke:var(--fw);stroke-width:1.8} svg .eB{fill:none;stroke:var(--ana);stroke-width:1.8}
+svg .new{fill:var(--accent-soft)}
+.insight{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:16px}
+.insight .box{border-top:3px solid var(--c)}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.tracks{grid-template-columns:1fr}}
+.track{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:16px;border-top:4px solid var(--c)}
+.track h3{margin-bottom:10px}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pipe span{font-size:13px;padding:6px 10px;border-radius:6px;background:var(--sunken)}
+.pipe i{font-style:normal;color:var(--muted)}
+.ladder{display:grid;gap:6px}
+.rung{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center}
+.rung b{font:600 14px var(--f-display);padding:8px 12px;border-radius:6px;background:var(--accent-soft);text-align:center}
+.rung span{font-size:13px;color:var(--muted)}
+@media(max-width:560px){.rung{grid-template-columns:1fr}}
+.switch a{display:grid;gap:2px;text-decoration:none;color:var(--fg);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.switch a b{font:600 15px var(--f-display)}
+.switch a span{font-size:12px;color:var(--muted)}
+.switch a:hover{border-color:var(--accent)}
+.switch a[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+
+/* portal */
+.sidebar-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.sidebar-map h4{margin:0 0 6px;font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sidebar-map span{display:block;font-size:13.5px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.flowcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+.fc-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:12px}
+.fc-head p{color:var(--muted);font-size:14px}
+.lane{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.lane li{padding:10px 12px 10px 14px;border-top:3px solid var(--c);background:var(--bg);position:relative;min-width:0}
+.lane li+li{border-left:1px solid var(--line)}
+.lane b{display:block;font:600 13.5px var(--f-display);margin-bottom:3px}
+.lane span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block}
+@media(max-width:820px){.lane{grid-template-columns:1fr}.lane li+li{border-left:0}}
+.roles{display:grid;gap:14px}
+.rfam h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-family:var(--f-body);margin-bottom:8px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.role{padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:8px;background:var(--surface)}
+.role .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.role b{font:600 14px var(--f-display)}
+.role .n{font:11px var(--f-mono);color:var(--muted);white-space:nowrap}
+.role code{font-size:11px}
+.role p{font-size:13px;color:var(--muted);margin-top:4px}
+.role .mine{font-size:10.5px;font-weight:600;color:var(--accent);margin-left:6px}
+table.matrix{min-width:860px}
+table.matrix th.rot{font-size:10.5px;letter-spacing:.02em;text-transform:none;text-align:center;white-space:nowrap;padding:8px 4px}
+table.matrix td{text-align:center;padding:6px 4px}
+table.matrix td:first-child{text-align:left;white-space:nowrap;padding-left:12px}
+table.matrix tr.grp td{background:var(--sunken);font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding-left:12px}
+.d-full{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.d-view{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
+.chk{font-size:10px;font-weight:600;color:var(--muted);margin-left:6px}
+.muted{color:var(--muted)}
+.k{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:16px;margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;padding:3px 9px;border-radius:6px;background:var(--sunken)}
+.tag.danger{background:var(--danger-soft);color:var(--danger);font-weight:500}
+.tag.code{font-family:var(--f-mono);font-size:11.5px}
+
+/* roles */
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.box{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.box h3{margin-bottom:6px}
+.box p{font-size:14px;color:var(--muted)}
+
+ol.start{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}
+footer{padding-block:48px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Developer onboarding</div>
+    <h1 style="margin-top:10px">DPMES System Map</h1>
+    <p class="lede">Three systems from a national planning ministry. DPMES Classic tracks performance (targets against actuals). The Time-Series site tracks national statistics over time. The National DPMES Portal merges both into one platform, meant to run from ministries down to woredas.</p>
+    <div class="switch" role="tablist" aria-label="Choose a view">
+      <a role="tab" href="#big" id="t-big"><b>Big picture</b><span>How the three connect</span></a>
+      <a role="tab" href="#classic" id="t-classic"><b>DPMES Classic</b><span>Performance tracking</span></a>
+      <a role="tab" href="#timeseries" id="t-timeseries"><b>Time-Series</b><span>Statistics over time</span></a>
+      <a role="tab" href="#portal" id="t-portal"><b>National Portal</b><span>The merged platform</span></a>
+    </div>
+    <div class="meta">
+      <span class="chip">Surveyed read-only, 7 Dec 2026</span>
+      <span class="chip">Flow and structure only, no figures needed</span>
+      <span class="chip">Backend details inferred from the front end</span>
+    </div>
+  </div>
+</header>
+
+<div class="view" id="v-classic">
+<nav class="bar" aria-label="Classic sections">
+  <div class="wrap">
+    <a href="#overview">Overview</a><a href="#model">Data model</a><a href="#scoring">Scoring</a><a href="#cycle">Reporting cycle</a><a href="#access">Access</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="overview">
+  <div class="sec-head"><span class="num">01</span><h2>The results framework</h2>
+    <p>Everything hangs off one hierarchy. Each level is a list page in Framework Management, and each list links down to the next level.</p></div>
+  <div class="chain">
+    <div><b>Plan</b><span>the national development plan</span></div>
+    <div><b>Policy area</b><span>broad themes</span></div>
+    <div><b>Goal</b><span>strategic goals per area</span></div>
+    <div><b>KRA</b><span>key result areas per goal</span></div>
+    <div><b>KPI</b><span>where data is entered</span></div>
+  </div>
+  <div class="callout"><div><b>Only KPIs hold data.</b> Plans, policy areas, goals and KRAs are grouping levels. They are never assigned to anyone, and their scores are weighted averages of the KPIs underneath. Organizations, people and numbers all connect at the KPI level.</div></div>
+</section>
+
+<section id="model">
+  <div class="sec-head"><span class="num">02</span><h2>Data model</h2>
+    <p>The main entities and how they connect. Field names come from the app's forms and API responses.</p></div>
+  <div class="frame pad">
+    <div class="scroll">
+    <svg viewBox="0 0 1000 560" width="100%" style="min-width:780px;display:block" role="img" aria-label="Entity diagram: plan to KPI hierarchy, KPI assigned to organizations and users, KPI records per organization and period">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--muted)"/></marker>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--accent)"/></marker>
+      </defs>
+
+      <!-- hierarchy -->
+      <g>
+        <rect class="node" x="20" y="20"  width="210" height="58" rx="8" style="stroke:var(--fw)"/>
+        <text class="t" x="36" y="44">Plan</text><text class="s" x="36" y="63">start/end year · is_active</text>
+        <rect class="node" x="20" y="108" width="210" height="58" rx="8" style="stroke:var(--fw)"/>
+        <text class="t" x="36" y="132">Policy Area</text><text class="s" x="36" y="151">icon · cover image</text>
+        <rect class="node" x="20" y="196" width="210" height="58" rx="8" style="stroke:var(--fw)"/>
+        <text class="t" x="36" y="220">Strategic Goal</text><text class="s" x="36" y="239">parent → policy area</text>
+        <rect class="node" x="20" y="284" width="210" height="58" rx="8" style="stroke:var(--fw)"/>
+        <text class="t" x="36" y="308">Key Result Area</text><text class="s" x="36" y="327">parent → goal</text>
+        <rect class="node" x="20" y="372" width="210" height="76" rx="8" style="stroke:var(--accent);stroke-width:2.5"/>
+        <text class="t" x="36" y="396">KPI</text><text class="s" x="36" y="415">KPI code · parent → KRA</text><text class="s" x="36" y="432">weight · unit · direction</text>
+        <path class="e" d="M125,78V106" marker-end="url(#a1)"/>
+        <path class="e" d="M125,166V194" marker-end="url(#a1)"/>
+        <path class="e" d="M125,254V282" marker-end="url(#a1)"/>
+        <path class="e" d="M125,342V370" marker-end="url(#a1)"/>
+        <text class="lbl" x="134" y="96">contains</text>
+        <text class="s" x="20" y="476">Sub-KPIs: KPI.parent can be another KPI</text>
+        <text class="s" x="20" y="494">. Custom formulas and</text>
+        <text class="s" x="20" y="512">aggregate_type control how values combine.</text>
+      </g>
+
+      <!-- centre -->
+      <rect class="node" x="360" y="150" width="240" height="72" rx="8" style="stroke:var(--fw)"/>
+      <text class="t" x="376" y="174">Organization Unit</text><text class="s" x="376" y="193">tree: FDRE → ministries → affiliates</text><text class="s" x="376" y="210">parent_id</text>
+
+      <rect class="node" x="360" y="372" width="240" height="92" rx="8" style="stroke:var(--ana);stroke-width:2.5"/>
+      <text class="t" x="376" y="396">KPI Record</text>
+      <text class="s" x="376" y="415">one per KPI × organization × period</text>
+      <text class="s" x="376" y="432">target · performance · score</text>
+      <text class="s" x="376" y="449">target_status · performance_status</text>
+
+      <!-- right -->
+      <rect class="node" x="720" y="20" width="260" height="58" rx="8" style="stroke:var(--rep)"/>
+      <text class="t" x="736" y="44">Report / Document</text><text class="s" x="736" y="63">per organization and period</text>
+
+      <rect class="node" x="720" y="150" width="260" height="72" rx="8" style="stroke:var(--acc)"/>
+      <text class="t" x="736" y="174">User</text><text class="s" x="736" y="193">org_unit · role · status</text><text class="s" x="736" y="210">can_access_kpi · can_access_projects</text>
+
+      <rect class="node" x="720" y="372" width="260" height="72" rx="8" style="stroke:var(--adm)"/>
+      <text class="t" x="736" y="396">Entry Period</text><text class="s" x="736" y="415">yearly / quarterly / monthly window</text><text class="s" x="736" y="432">open and end date · opened_for</text>
+
+      <rect class="node" x="720" y="480" width="260" height="58" rx="8" style="stroke:var(--adm)"/>
+      <text class="t" x="736" y="504">Score Range</text><text class="s" x="736" y="523">5 bands: start · end · colour</text>
+
+      <!-- edges -->
+      <path class="e k" d="M230,392C290,392 300,200 358,192" marker-end="url(#a2)"/>
+      <text class="lbl" x="250" y="292" style="fill:var(--accent)">assigned to</text>
+      <path class="e k" d="M230,420H358" marker-end="url(#a2)"/>
+      <text class="lbl" x="258" y="412" style="fill:var(--accent)">has values</text>
+      <path class="e" d="M480,222V370" marker-end="url(#a1)"/>
+      <text class="lbl" x="488" y="262">reports</text>
+      <path class="e" d="M720,186H602" marker-end="url(#a1)"/>
+      <text class="lbl" x="628" y="178">belongs to</text>
+      <path class="e d" d="M760,222C760,320 330,300 232,438" marker-end="url(#a1)"/>
+      <text class="lbl" x="560" y="318">enters data for assigned KPIs</text>
+      <path class="e" d="M720,408H602" marker-end="url(#a1)"/>
+      <text class="lbl" x="616" y="400">opens window</text>
+      <path class="e d" d="M720,509C660,509 640,470 602,452" marker-end="url(#a1)"/>
+      <text class="lbl" x="628" y="500">labels score</text>
+      <path class="e" d="M760,78C760,110 640,120 602,160" marker-end="url(#a1)"/>
+      <text class="lbl" x="650" y="112">filed by</text>
+    </svg>
+    </div>
+    <div class="legend"><span><i></i>Where data connects (KPI level)</span><span><i class="p"></i>Structural link</span><span><i class="d"></i>Indirect or rule-based link</span></div>
+  </div>
+  <p class="note" style="margin-top:12px">Each list page links down to the next level. Every create, update and delete is also written to the Audit Log.</p>
+</section>
+
+<section id="scoring">
+  <div class="sec-head"><span class="num">03</span><h2>How scores are calculated</h2>
+    <p>Scores start at the KPI and roll up as weighted averages.</p></div>
+
+  <div class="frame pad"><h3>Illustrative example</h3><p class="note" style="margin:6px 0 12px">Made-up numbers to show the method.</p>
+<div class="scroll"><table><thead><tr><th>KPI</th><th class="r">Target</th><th class="r">Actual</th><th class="r">Score</th><th class="r">Weight</th><th class="r">W × S</th></tr></thead><tbody>
+<tr><td>KPI A</td><td class="r">100</td><td class="r">90</td><td class="r">90</td><td class="r">1.0</td><td class="r">0.90</td></tr>
+<tr><td>KPI B</td><td class="r">50</td><td class="r">60</td><td class="r">100</td><td class="r">2.0</td><td class="r">2.00</td></tr>
+<tr class="sum"><td>KRA</td><td></td><td></td><td></td><td class="r">3.0</td><td class="r">2.90</td></tr></tbody></table></div>
+<div class="formula" style="margin-top:12px">KPI score = min(actual ÷ target × 100, 100)<br>KRA score = Σ(weight × score) ÷ Σ weight = 2.90 ÷ 3.0 = <b>96.7</b><br>Goal, policy area and organization scores repeat the same weighted average upward.</div></div>
+<div class="frame pad" style="margin-top:16px">
+    <h3 style="margin-bottom:12px">Score bands</h3>
+    <div class="bands" role="img" aria-label="Score bands from 0 to 100">
+      <div style="flex:50;background:var(--b-ri)"><b>Requires intervention</b><span>0 – 49.99</span></div>
+      <div style="flex:15;background:var(--b-wp)"><b>Weak</b><span>50 – 64.99</span></div>
+      <div style="flex:20;background:var(--b-ip)"><b>In progress</b><span>65 – 84.99</span></div>
+      <div style="flex:10;background:var(--b-ot)"><b>On track</b><span>85+</span></div>
+      <div style="flex:5;background:var(--b-ac)" title="Achieved 95 – 100"><b>A</b></div>
+    </div>
+    <div class="bands-axis"><span>0</span><span>50</span><span>65</span><span>85</span><span>95 · 100</span></div>
+    <p class="note" style="margin-top:12px">Bands only set the label and colour. Every dashboard loads them, so editing them on the Score Ranges page recolours every dashboard.</p>
+  </div>
+
+  <div class="grid4" style="margin-top:16px">
+    <div class="box"><h3>Variance</h3><p>Shown in the verification dialog as <code>target − performance</code>. Negative means the actual came in above target. It is display only and is not stored.</p></div>
+    <div class="box"><h3>Pending values</h3><p>A record with no performance yet is not scored and does not pull averages down. A KRA with nothing scored shows no score instead of 0%.</p></div>
+    <div class="box"><h3>Calendar</h3><p>Dates are stored in Gregorian and shown in the Ethiopian calendar. Each record carries both.</p></div>
+    <div class="box"><h3>Still to confirm</h3><p>The formula for "Decreasing" KPIs (lower is better). Every KPI in this example was Increasing.</p></div>
+  </div>
+</section>
+
+<section id="cycle">
+  <div class="sec-head"><span class="num">04</span><h2>One reporting cycle</h2>
+    <p>The order things happen in, and the page where each step lives.</p></div>
+  <div class="cycle">
+    <div class="cyc" style="--c:var(--fw)"><h3>Build the framework</h3><p>Plan, policy areas, goals, KRAs and KPIs. Each level can be imported from Excel.</p><span class="where">Results Framework</span></div>
+    <div class="cyc" style="--c:var(--fw)"><h3>Assign KPIs</h3><p>Each KPI is assigned to organizations and to the people who will report it.</p><span class="where">KPI Definitions</span></div>
+    <div class="cyc" style="--c:var(--adm)"><h3>Open an entry window</h3><p>An admin opens a reporting period for chosen organizations.</p><span class="where">Data Entry Schedule</span></div>
+    <div class="cyc" style="--c:var(--ana)"><h3>Enter targets and actuals</h3><p>Typed into the grid or uploaded as a spreadsheet. Each value is a KPI record.</p><span class="where">KPI Data Entry</span></div>
+    <div class="cyc" style="--c:var(--ana)"><h3>Verify</h3><p>Reviewers approve or decline the target and the performance separately, with comments.</p><span class="where">KPI Data Entry · Validation mode</span></div>
+    <div class="cyc" style="--c:var(--rep)"><h3>File the narrative report</h3><p>Each organization uploads a report per quarter. The board shows who hasn't filed.</p><span class="where">Analytical Reports</span></div>
+    <div class="cyc" style="--c:var(--ana)"><h3>Read the results</h3><p>Scores roll up and are coloured by band, by organization or by policy area.</p><span class="where">Dashboards</span></div>
+  </div>
+</section>
+
+
+
+
+
+<section id="access">
+  <div class="sec-head"><span class="num">07</span><h2>Users and access</h2></div>
+  <div class="grid4">
+    <div class="box"><h3>Roles</h3><p>Admin, Director, Manager, User, DPMES Analyst.</p></div>
+    <div class="box"><h3>Account status</h3><p>Active, Invited or Inactive. New users get an email invitation.</p></div>
+    <div class="box"><h3>Modules</h3><p><code>can_access_kpi</code> and <code>can_access_projects</code>. The second points to a Projects module that isn't in this menu.</p></div>
+    <div class="box"><h3>Scope</h3><p>Users belong to one organization unit. Pages switch between the whole structure and "my organization".</p></div>
+  </div>
+</section>
+
+
+</main>
+</div>
+
+<!-- ===================== NATIONAL PORTAL ===================== -->
+<div class="view" id="v-portal" hidden>
+<nav class="bar" aria-label="Portal sections">
+  <div class="wrap">
+    <a href="#p-overview">Overview</a><a href="#p-model">Data model</a><a href="#p-flows">Workflows</a><a href="#p-roles">Roles</a><a href="#p-matrix">Who sees what</a>
+  </div>
+</nav>
+<main class="wrap">
+
+<section id="p-overview">
+  <div class="sec-head"><span class="num">01</span><h2>What the portal is</h2>
+    <p>A newer, broader platform. It keeps the classic system's monitoring cycle and adds a national indicator catalogue, official statistics, data sharing between institutions and connectors to other systems. Access is controlled by roles, so each user sees a different sidebar.</p></div>
+  <div class="grid4">
+    <div class="box"><h3>Frontend</h3><p>React single-page app built with Vite: one entry script plus about 300 lazily loaded chunks. Routes are client-side.</p></div>
+    <div class="box"><h3>Backend</h3><p>A separate REST API. Its permission codes follow the Django app.action_model pattern.</p></div>
+    <div class="box"><h3>Login and permissions</h3><p>Session cookie. On load the app fetches the user's roles and permissions, then hides sidebar items the user can't use. Opening a hidden page directly redirects to an access-denied page.</p></div>
+    <div class="box"><h3>Scope</h3><p>Each role is granted at an organization with a scope: <code>own_org</code> or <code>own_org_and_subtree</code>. One person can hold several roles. Dates use the Ethiopian fiscal year.</p></div>
+  </div>
+
+  <div class="frame pad" style="margin-top:16px">
+    <h3 style="margin-bottom:10px">Sidebar</h3>
+    <div class="sidebar-map">
+      <div><h4>Overview</h4><span>Command Center</span></div>
+      <div><h4>Data management &amp; standardization</h4><span>Repository</span><span>Workflow</span><span>Institutional Structure</span><span>Taxonomy</span><span>Metadata</span><span>Time-Series</span><span>Data Quality</span></div>
+      <div><h4>Monitoring &amp; evaluation</h4><span>Dashboard</span><span>KPI Assignment</span><span>Data Entry</span><span>Data Entry Schedule</span><span>Data Validation · Revision</span></div>
+      <div><h4>Reporting</h4><span>Performance Report</span><span>Document Repository</span></div>
+      <div><h4>Administration</h4><span>Users</span><span>Roles &amp; Permissions</span><span>Integration</span><span>Audit Logs</span><span>Settings</span><span>Exchange</span></div>
+    </div>
+    <p class="note" style="margin-top:10px">Every item is shown only if the user has a matching permission. A user with only a few roles sees a much shorter sidebar.</p>
+  </div>
+</section>
+
+<section id="p-model">
+  <div class="sec-head"><span class="num">01b</span><h2>Data model</h2>
+    <p>The main entities behind the portal's API. Top row: who can do what. Middle: what is measured. Bottom rows: the two tracks of values and the things around them.</p></div>
+  <div class="frame pad"><div class="scroll"><svg id="ptsvg" width="100%" style="min-width:880px;display:block" role="img" aria-label="National Portal data model"></svg></div>
+    <div class="legend"><span><i class="p"></i>Structural link</span><span><i class="d"></i>Rule-based link</span></div></div>
+</section>
+
+<section id="p-flows">
+  <div class="sec-head"><span class="num">02</span><h2>The four workflows</h2>
+    <p>The portal runs four separate pipelines. Each one has its own roles and its own approval gates.</p></div>
+
+  <div class="flowcard">
+    <div class="fc-head"><h3>A. Indicator Registry</h3><p>Defines what gets measured, as versioned definitions.</p></div>
+    <ol class="lane">
+      <li style="--c:var(--fw)"><b>Author</b><span>Indicator Registry Manager writes an indicator version with formula, unit, dimensions and category.</span></li>
+      <li style="--c:var(--fw)"><b>Submit</b><span>The version goes to review. The manager never decides.</span></li>
+      <li style="--c:var(--acc)"><b>Review</b><span>Indicator Reviewer claims it and recommends it or sends it back with a note.</span></li>
+      <li style="--c:var(--adm)"><b>Approve and activate</b><span>Indicator Approver approves it. Activating replaces the previous active version.</span></li>
+      <li style="--c:var(--me)"><b>Deprecate or archive</b><span>Also signed off by the approver.</span></li>
+    </ol>
+    <p class="note">Pages: Repository, Workflow, Metadata</p>
+  </div>
+
+  <div class="flowcard">
+    <div class="fc-head"><h3>B. Time-series (official statistics)</h3><p>Actual values for national indicators over time, passed through quality gates.</p></div>
+    <ol class="lane">
+      <li style="--c:var(--fw)"><b>Build taxonomy</b><span>Taxonomy Manager (Time Series) creates structures, levels and nodes, maps indicators and assigns who reports each one.</span></li>
+      <li style="--c:var(--ana)"><b>Enter actuals</b><span>Data Entry Officer sees My Reporting Tasks, saves drafts and submits values.</span></li>
+      <li style="--c:var(--acc)"><b>Gate 1: validate</b><span>Data Approver marks values VALIDATED_SOURCE, or returns them with a note. Never edits a value.</span></li>
+      <li style="--c:var(--adm)"><b>Gate 2: publish</b><span>Owner publishes the value as OFFICIAL. This step is currently switched off.</span></li>
+      <li style="--c:var(--me)"><b>Read</b><span>Analysts see only OFFICIAL values (the internal analyst also sees validated ones). Data Quality scores each source.</span></li>
+    </ol>
+    <p class="note">Pages: Taxonomy (Time series tab), Time-Series, Data Quality</p>
+  </div>
+
+  <div class="flowcard">
+    <div class="fc-head"><h3>C. Monitoring &amp; evaluation (targets vs performance)</h3><p>This is the classic DPMES cycle, rebuilt with two approval levels.</p></div>
+    <ol class="lane">
+      <li style="--c:var(--fw)"><b>Set up</b><span>Taxonomy Manager (M&amp;E) builds the monitoring structure, places and distributes KPIs, sets the entry schedule and report templates.</span></li>
+      <li style="--c:var(--ana)"><b>Enter</b><span>M&amp;E Data Entry Officer enters target and performance for each node while a window is open.</span></li>
+      <li style="--c:var(--acc)"><b>Validate internally</b><span>M&amp;E Validator in the same organization checks the values and submits them for external review, or rejects them.</span></li>
+      <li style="--c:var(--adm)"><b>Approve externally</b><span>M&amp;E Approver at the overseeing organization approves or rejects.</span></li>
+      <li style="--c:var(--me)"><b>Revise and report</b><span>Approved values can only change through a revision request. Dashboards compare target with actual.</span></li>
+    </ol>
+    <p class="note">The performance report follows the same path: prepared by the entry officer, validated internally, then accepted by the parent body. Pages: Dashboard, KPI Assignment, Data Entry, Data Entry Schedule, Data Validation, Revision, Performance Report</p>
+  </div>
+
+  <div class="flowcard">
+    <div class="fc-head"><h3>D. Exchange and integration</h3><p>Sharing data with other institutions and connecting outside systems.</p></div>
+    <ol class="lane">
+      <li style="--c:var(--fw)"><b>Enrol</b><span>Exchange Administrator registers the institution, keeps its certificate and watches the connection.</span></li>
+      <li style="--c:var(--ana)"><b>Publish</b><span>Exchange Publisher chooses indicators to share and sets the terms.</span></li>
+      <li style="--c:var(--adm)"><b>Approve</b><span>Exchange Approver approves the share. It can't be the person who asked for it.</span></li>
+      <li style="--c:var(--acc)"><b>Subscribe</b><span>Other institutions' subscribers receive the values in their inbox.</span></li>
+      <li style="--c:var(--me)"><b>Connectors</b><span>The Integration page runs connectors with mappings, code rules, run history and failed items.</span></li>
+    </ol>
+    <p class="note">Pages: Exchange, Integration</p>
+  </div>
+</section>
+
+<section id="p-roles">
+  <div class="sec-head"><span class="num">03</span><h2>The 20 roles</h2>
+    <p>Taken from the Roles &amp; Permissions page and the roles API. The number is how many permissions each role has.</p></div>
+  <div class="roles" id="roleList"></div>
+</section>
+
+<section id="p-matrix">
+  <div class="sec-head"><span class="num">04</span><h2>Who sees what</h2>
+    <p>Which roles can open each page. A filled dot means the role can act on the page; a ring means view only. Rows marked "checked" were opened with this account. The rest are worked out from each role's permissions and the sidebar code.</p></div>
+  <div class="frame scroll">
+    <table class="matrix" id="matrix"></table>
+  </div>
+  <p class="note" style="margin-top:10px">Base User is added to everyone, so every user can open the Command Center and Institutional Structure. Everything else needs a working role.</p>
+</section>
+
+
+
+
+
+
+</main>
+</div>
+
+<!-- ===================== TIME-SERIES ===================== -->
+<div class="view" id="v-timeseries" hidden>
+<nav class="bar" aria-label="Time-Series sections">
+  <div class="wrap"><a href="#t-model">Data model</a><a href="#t-flow">How it works</a></div>
+</nav>
+<main class="wrap">
+<section id="t-model">
+  <div class="sec-head"><span class="num">01</span><h2>Data model</h2>
+    <p>The MoPD Analytics Hub at the Time-Series site: a Django app with server-rendered pages. It stores national statistics as values over time, grouped by topic and category. Model names come from the audit log filter and the forms.</p></div>
+  <div class="frame pad"><div class="scroll"><svg id="tssvg" width="100%" style="min-width:820px;display:block" role="img" aria-label="Time-Series data model"></svg></div>
+    <div class="legend"><span><i class="p"></i>Structural link</span><span><i class="d"></i>Inferred or shared with another system</span></div></div>
+</section>
+<section id="t-flow">
+  <div class="sec-head"><span class="num">02</span><h2>How it works</h2>
+    <p>Three kinds of user and a simple path from setup to analysis.</p></div>
+  <div class="flowcard">
+    <ol class="lane">
+      <li style="--c:var(--adm)"><b>Administrator sets up</b><span>Creates topics (16 pillars such as Green Legacy or the National Wheat Program), categories and a large set of indicators.</span></li>
+      <li style="--c:var(--acc)"><b>Assigns managers</b><span>Each Category Manager is given categories and projects. Their access covers only those.</span></li>
+      <li style="--c:var(--ana)"><b>Importers enter values</b><span>Data Importers record values by frequency: annual, quarterly, monthly (weekly and daily also appear in the explorer).</span></li>
+      <li style="--c:var(--fw)"><b>Values are verified</b><span>The overview reports a verification rate, so values go through a verify step before they count.</span></li>
+      <li style="--c:var(--me)"><b>People analyse</b><span>Overview charts, the Data Explorer (filter and export to Excel) and Admas AI, a chat assistant over the data.</span></li>
+    </ol>
+    <p class="note">The importers' own data entry screens weren't visible from the Administrator account. The verification path is inferred from the overview figure.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- ===================== BIG PICTURE ===================== -->
+<div class="view" id="v-big" hidden>
+<nav class="bar" aria-label="Big picture sections">
+  <div class="wrap"><a href="#b-map">Connect the dots</a><a href="#b-tracks">Two kinds of tracking</a><a href="#b-levels">Federal to woreda</a><a href="#b-table">Page by page</a></div>
+</nav>
+<main class="wrap">
+<section id="b-map">
+  <div class="sec-head"><span class="num">01</span><h2>Connect the dots</h2>
+    <p>Each row is one concept. The lines show where each piece of the two older systems lives in the portal: green from DPMES Classic, blue from the Time-Series site. Shaded boxes are new in the portal.</p></div>
+  <div class="frame pad">
+    <div class="scroll"><svg id="bigsvg" width="100%" style="min-width:900px;display:block" role="img" aria-label="Mapping of DPMES Classic and Time-Series concepts into the National Portal"></svg></div>
+    <div class="legend"><span><i style="border-color:var(--fw)"></i>From DPMES Classic</span><span><i style="border-color:var(--ana)"></i>From the Time-Series site</span><span><i class="d"></i>Not confirmed</span></div>
+  </div>
+  <div class="insight">
+    <div class="box" style="--c:var(--fw)"><h3>The two older sites are siblings</h3><p>Same Django admin template, and the same indicator fields: <code>for_category</code>, <code>measurement_units</code>, <code>data_type</code>, <code>version</code>, <code>kpi_characteristics</code>, <code>methodology</code>. The Time-Series audit log even lists a <code>KPIRecord</code> model. They were probably forked from one codebase.</p></div>
+    <div class="box" style="--c:var(--rep)"><h3>One registry, two tracks</h3><p>The portal keeps a single Indicator Registry. The same indicator can sit in a time-series taxonomy (actual values over time) and in an M&amp;E taxonomy (target against performance).</p></div>
+    <div class="box" style="--c:var(--accent)"><h3>What's new</h3><p>Versioned indicators with review and approval, two-step validation, fine-grained roles scoped by organization, data sharing between institutions, connectors, and data-quality scores.</p></div>
+    <div class="box" style="--c:var(--adm)"><h3>Not seen in the portal yet</h3><p>Time-Series Projects (Energy, Irrigation, Road), the Admas AI assistant, and Classic's score bands. Classic's user form has a <code>can_access_projects</code> flag, but no projects page was found in the portal.</p></div>
+  </div>
+</section>
+
+<section id="b-tracks">
+  <div class="sec-head"><span class="num">02</span><h2>Two kinds of tracking</h2>
+    <p>The portal runs both side by side, on the same indicators, organizations and users.</p></div>
+  <div class="tracks">
+    <div class="track" style="--c:var(--fw)"><h3>Performance tracking <span class="muted" style="font-weight:400;font-size:13px">from DPMES Classic</span></h3>
+      <div class="pipe"><span>Indicator</span><i>→</i><span>Place in M&amp;E structure</span><i>→</i><span>Assign to organization</span><i>→</i><span>Open entry window</span><i>→</i><span>Enter target + performance</span><i>→</i><span>Validate (own org)</span><i>→</i><span>Approve (parent org)</span><i>→</i><span>Score and dashboard</span></div>
+      <p class="note" style="margin-top:10px">Answers the question: did we hit the plan?</p></div>
+    <div class="track" style="--c:var(--ana)"><h3>Time tracking <span class="muted" style="font-weight:400;font-size:13px">from the Time-Series site</span></h3>
+      <div class="pipe"><span>Indicator</span><i>→</i><span>Place in time-series structure</span><i>→</i><span>Assign reporter</span><i>→</i><span>Enter actual for each period</span><i>→</i><span>Gate 1: validate</span><i>→</i><span>Gate 2: publish official</span><i>→</i><span>Explore and share</span></div>
+      <p class="note" style="margin-top:10px">Answers the question: what is the value, and how is it changing?</p></div>
+  </div>
+</section>
+
+<section id="b-levels">
+  <div class="sec-head"><span class="num">03</span><h2>From federal to woreda</h2>
+    <p>The portal is meant to run at every level of government. Its role scopes are what make that work: a role is granted at one organization, either for that organization alone (<code>own_org</code>) or for everything below it (<code>own_org_and_subtree</code>).</p></div>
+  <div class="frame pad ladder">
+    <div class="rung"><b>Federal (FDRE)</b><span>Sees and approves everything below it. Classic DPMES works at this level today.</span></div>
+    <div class="rung"><b>Ministry</b><span>Each ministry enters and validates its own data. The portal account here sits at the one ministry.</span></div>
+    <div class="rung"><b>Region</b><span>Time-Series data is already split into national and regional categories.</span></div>
+    <div class="rung"><b>Zone</b><span>Another level in the organization tree.</span></div>
+    <div class="rung"><b>Woreda</b><span>The lowest level. Some Time-Series indicators already count woredas, such as water supply to drought-affected woredas.</span></div>
+  </div>
+  <p class="note" style="margin-top:10px">How it plays out: a woreda enters values, its own validator checks them, and an approver at the level above (zone or region) approves them. The parent then sees the woreda's data through its subtree scope.</p>
+</section>
+
+<section id="b-table">
+  <div class="sec-head"><span class="num">04</span><h2>Page by page</h2>
+    <p>Where each older page ended up in the portal.</p></div>
+  <div class="frame scroll">
+  <table>
+    <thead><tr><th>Older system</th><th>National Portal</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td>Plans → Policy Areas → Goals → KRAs → KPIs</td><td>Taxonomy (M&amp;E tab): structures → levels → nodes, with indicators from the Registry</td><td>A fixed five-level hierarchy becomes a configurable structure. Indicators live in a shared, versioned catalogue.</td></tr>
+      <tr><td>KPI Definitions</td><td>Repository + Workflow + Metadata</td><td>Indicator definitions now go through author → review → approve, with versions and formulas.</td></tr>
+      <tr><td>KPI ↔ Org / User assignment</td><td>KPI Assignment, Time-series assignments (My Reporting)</td><td>Assignment is a separate step owned by framework managers.</td></tr>
+      <tr><td>KPI Data Entry (Data mode)</td><td>M&amp;E Data Entry</td><td>Same idea: target and performance per node and period.</td></tr>
+      <tr><td>KPI Data Entry (Validation mode)</td><td>Data Validation (internal validator, then external approver) and Revision</td><td>One approve step becomes two, and approved values change only through a revision request.</td></tr>
+      <tr><td>Data Entry Schedule</td><td>Data Entry Schedule</td><td>Same purpose.</td></tr>
+      <tr><td>Organization / Policy Area dashboards</td><td>M&amp;E Dashboard, By Organization, Command Center snapshot</td><td>Same purpose, driven by the taxonomy instead of fixed levels.</td></tr>
+      <tr><td>Analytical Reports</td><td>Performance Report (with report schedules and templates)</td><td>Reports have deadlines, templates and a validate/approve path.</td></tr>
+      <tr><td>Document Repository</td><td>Document Repository</td><td>Adds submitted/published states and access levels.</td></tr>
+      <tr><td>User Directory (Admin, Director, Manager, User, Analyst)</td><td>Users + Roles &amp; Permissions (20 roles, scoped per organization)</td><td>Five broad roles become fine-grained roles. One person can hold several.</td></tr>
+      <tr><td>Audit Trail</td><td>Audit Logs (Auditor role)</td><td>Read access is now a role of its own.</td></tr>
+      <tr><td>Email Settings / Communications</td><td>Settings, Email configurations, Notifications</td><td>Moved into settings, plus in-app notifications.</td></tr>
+      <tr><td>Score Ranges</td><td>No direct page seen with this account</td><td>Probably configured elsewhere. Check the code.</td></tr>
+      <tr><td>Time-Series: Topics → Categories</td><td>Taxonomy (Time series tab): National Time Series, topics as the first level</td><td>The same topics (Green Legacy, Wheat, Macro-Economic…) become nodes in a structure.</td></tr>
+      <tr><td>Time-Series: Indicators</td><td>Repository (Indicator Registry)</td><td>Merged with Classic KPIs into one versioned catalogue.</td></tr>
+      <tr><td>Time-Series: Annual / Quarter / Month data</td><td>Time-Series grid, My Reporting Tasks</td><td>Values now pass through validate and publish gates.</td></tr>
+      <tr><td>Time-Series: Data Explorer, Overview</td><td>Time-Series grid, Data Quality, Command Center</td><td>Analysts see only official values.</td></tr>
+      <tr><td>Time-Series: Administrator / Category Manager / Data Importer</td><td>Org Admin / Taxonomy Manager (Time Series) / TS Data Entry Officer + TS Data Approver</td><td>Category-based access becomes organization-scoped roles.</td></tr>
+      <tr><td>Time-Series: File Archive</td><td>Document Repository</td><td>One shared repository.</td></tr>
+      <tr><td>Time-Series: Projects, Admas AI</td><td class="muted">Not found</td><td>Not carried over yet, or behind a permission this account doesn't have.</td></tr>
+      <tr><td class="muted">None</td><td>Data Quality, Exchange, Integration</td><td>New: quality scores, data sharing between institutions, outside connectors.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid4" style="margin-top:16px">
+    <div class="box"><h3>Stack</h3><p>Classic: Django pages with jQuery. Portal: a React app talking to a separate REST API.</p></div>
+    <div class="box"><h3>Access</h3><p>Classic: one role per user. Portal: many scoped roles per user, and the sidebar is built from permissions.</p></div>
+    <div class="box"><h3>Approval</h3><p>Classic: one approve or decline. Portal: separate approval gates for definitions, values, reports and shares.</p></div>
+    <div class="box"><h3>Organizations</h3><p>Both use the same FDRE hierarchy of ministries. The portal adds directorates inside an organization.</p></div>
+  </div>
+</section>
+</main>
+</div>
+
+<footer><div class="wrap">Built from a read-only walk through the app. Nothing was created, edited, approved or deleted. Server-side behaviour is inferred and should be confirmed against the source.</div></footer>
+
+<script>
+const G={ana:["Analytics","var(--ana)"],fw:["Framework management","var(--fw)"],rep:["Reporting","var(--rep)"],acc:["Access management","var(--acc)"],adm:["Administration tools","var(--adm)"],me:["Account","var(--me)"]};
+const P=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tags=(a,c='')=>`<div class="tags">${a.map(x=>`<span class="tag ${c}">${esc(x)}</span>`).join('')}</div>`;
+function explorer(navId,detId,G,P,start,extra){
+  const nav=document.getElementById(navId),det=document.getElementById(detId);if(!nav||!det||!P.length)return;
+  nav.innerHTML=Object.keys(G).map(k=>`<div class="grp" style="--gc:${G[k][1]}"><h4>${G[k][0]}</h4>`+
+    P.map((p,i)=>p.g===k?`<button class="pg" data-i="${i}" style="--gc:${G[k][1]}"><span class="dot"></span>${esc(p.n)}${p.w.length?'<span class="w" title="Has actions that change data">edits</span>':''}</button>`:'').join('')+`</div>`).join('');
+  function show(i){
+    const p=P[i];
+    nav.querySelectorAll('.pg').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+    det.innerHTML=`<div class="eyebrow" style="color:${G[p.g][1]}">${G[p.g][0]}</div><h3 style="font-size:20px;margin-top:6px">${esc(p.n)}</h3>
+    <div class="route">${esc(p.r)}${p.js?' · '+esc(p.js):''}</div><p class="desc">${esc(p.d)}</p>`+
+    (extra?extra(p):'')+
+    (p.read&&p.read.length?`<div class="k">View</div>${tags(p.read)}`:'')+
+    `<div class="k">Changes data</div>`+(p.w.length?tags(p.w,'danger'):tags(['Nothing, read only']))+
+    (p.f?`<div class="k">Form fields</div>${tags(p.f.split(', '),'code')}`:'')+
+    (p.api&&p.api.length?`<div class="k">API calls</div>${tags(p.api,'code')}`:'');
+  }
+  nav.addEventListener('click',e=>{const b=e.target.closest('.pg');if(b)show(+b.dataset.i)});
+  show(start);
+}
+explorer('nav','detail',G,P,7);
+
+/* ---------- National Portal ---------- */
+const RF={rg:["Indicator registry","var(--fw)"],ts:["Time-series","var(--ana)"],me:["Monitoring & evaluation","var(--acc)"],ex:["Exchange","var(--rep)"],ov:["Oversight & administration","var(--adm)"]};
+const ROLES=[
+ ["indicator-registry-manager","Indicator Registry Manager","rg",69,"Writes and maintains indicators, versions, formulas, dimensions and categories, and submits versions for review. Never approves."],
+ ["indicator-reviewer","Indicator Reviewer","rg",19,"Claims submitted definitions and recommends them or sends them back with a note."],
+ ["indicator-approver","Indicator Approver","rg",23,"Makes the final call: approves, activates, deprecates or archives indicator versions."],
+ ["framework-manager","Taxonomy Manager: Time Series","ts",43,"Builds time-series structures, maps indicators and assigns who reports them. Never enters values."],
+ ["data-entry-officer","Time-Series Data Entry Officer","ts",38,"Enters ACTUAL values for assigned indicators, saves drafts and submits them."],
+ ["data-approver","Time-Series Data Approver","ts",36,"Gate 1: marks submitted values VALIDATED_SOURCE or returns them. Keeps data-quality scores."],
+ ["time-series-analyst","Time-Series Analyst (Read-only)","ts",27,"Reads OFFICIAL values everywhere, plus the registry and data quality."],
+ ["time-series-analyst-internal","Time-Series Analyst (Internal)","ts",28,"Same as the analyst, plus validated values that aren't published yet."],
+ ["me-framework-manager","Taxonomy Manager: M&E","me",54,"Builds M&E structures, distributes KPIs, sets entry schedules and report templates."],
+ ["me-data-entry-officer","M&E Data Entry Officer","me",33,"Enters targets and performance, prepares the performance report, files documents."],
+ ["monitoring-validator","M&E Validator","me",23,"Checks their own organization's entries and sends them on for external review, or rejects them."],
+ ["me-approver","M&E Approver","me",23,"Approves or rejects records and reports from the organizations below them."],
+ ["me-analyst","M&E Analyst (Read-only)","me",37,"Reads the registry, M&E records and the role catalogue for analysis."],
+ ["exchange-administrator","Exchange Administrator","ex",3,"Enrols the institution in data exchange and watches the connection."],
+ ["exchange-publisher","Exchange Publisher","ex",2,"Chooses which indicators to share and on what terms."],
+ ["exchange-approver","Exchange Approver","ex",2,"Approves or returns shares. Can't approve their own request."],
+ ["exchange-subscriber","Exchange Subscriber","ex",2,"Receives what other institutions share."],
+ ["organization-administrator","Organization Administrator","ov",224,"Runs an institution: members, roles, catalogue, data, reports, documents, integration and exchange."],
+ ["auditor","Auditor","ov",51,"Read-only oversight: audit trail, workflow history, registry, access settings and data quality."],
+ ["base-user","Base User","ov",4,"Given to everyone: languages and the organization structure only."]
+];
+const MINE=new Set(["me-data-entry-officer","me-approver","monitoring-validator","me-analyst","base-user"]);
+document.getElementById('roleList').innerHTML=Object.keys(RF).map(f=>`<div class="rfam"><h3>${RF[f][0]}</h3><div class="rgrid">`+
+  ROLES.filter(r=>r[2]===f).map(r=>`<div class="role" style="--c:${RF[f][1]}"><div class="top"><b>${esc(r[1])}${MINE.has(r[0])?'<span class="mine">YOUR ACCOUNT</span>':''}</b><span class="n">${r[3]} perms</span></div><p>${esc(r[4])}</p></div>`).join('')+`</div></div>`).join('');
+
+/* matrix columns (role groups) */
+const COLS=[["base","Base"],["aud","Auditor"],["ana","Analysts"],["irm","Registry mgr"],["irv","Reviewer / Approver"],["tsf","TS taxonomy"],["tse","TS entry"],["tsv","TS approver"],["mef","M&E taxonomy"],["mee","M&E entry"],["mev","M&E validator"],["mep","M&E approver"],["ex","Exchange"],["oa","Org admin"]];
+/* access: F = can act, V = view only. "ana" merges time-series + M&E analysts. */
+const PP=[
+ {g:"ov",n:"Command Center",chk:1,d:"Landing page. Shows the current fiscal quarter and whether a reporting window is open, a performance snapshot, unread notifications and cards for each module.",w:[],acc:{base:"V",aud:"V",ana:"V",irm:"V",irv:"V",tsf:"V",tse:"V",tsv:"V",mef:"V",mee:"V",mev:"V",mep:"V",ex:"V",oa:"V"}},
+ {g:"dm",n:"Repository",chk:1,d:"The national indicator catalogue with list, grid and tree views. Filters by kind, owner organization, directorate, workflow state, frequency and category. Opens an indicator and its versions.",w:["Create indicator / version (registry manager)","Export"],acc:{aud:"V",ana:"V",irm:"F",irv:"V",tsf:"V",tse:"V",tsv:"V",mef:"V",mee:"V",mev:"V",mep:"V",oa:"F"}},
+ {g:"dm",n:"Workflow",chk:0,d:"Review queue for indicator versions: claim, recommend, return, approve, activate. Blocked for this account.",w:["Review","Approve / reject","Activate","Deprecate"],acc:{irm:"V",irv:"F",oa:"F"}},
+ {g:"dm",n:"Institutional Structure",chk:1,d:"Organization tree with list, grid and tree views, a 'My Directorates' tab, and a page per organization.",w:["Add / edit organizations (org admin)"],acc:{base:"V",aud:"V",ana:"V",irm:"V",irv:"V",tsf:"V",tse:"V",tsv:"V",mef:"V",mee:"V",mev:"V",mep:"V",ex:"V",oa:"F"}},
+ {g:"dm",n:"Taxonomy",chk:1,d:"Browse each taxonomy's structure without the data. Time series tab: a national time series with indicators grouped into topics. Monitoring & evaluation tab: M&E structures.",w:["Build structures, levels, nodes, mappings (taxonomy managers)","Indicator assignments"],acc:{aud:"V",ana:"V",tsf:"F",tse:"V",tsv:"V",mef:"F",oa:"F"}},
+ {g:"dm",n:"Metadata",chk:0,d:"Metadata sheets for indicators (/metadata/:indicatorId). Blocked for this account.",w:["Edit metadata"],acc:{irm:"F",tsf:"F",oa:"F"}},
+ {g:"dm",n:"Time-Series",chk:1,d:"The value grid: the structure's topics on the left and indicators by year on the right. Also 'My Reporting Tasks' (/performance-frameworks/my-reporting), which lists the KPIs the user's organization must report.",w:["Enter / submit actuals (TS entry)","Validate / return (TS approver)"],acc:{aud:"V",ana:"V",tsf:"V",tse:"F",tsv:"F",oa:"F"}},
+ {g:"dm",n:"Data Quality",chk:1,d:"Data-quality scores per source, and by period. Didn't load for this account.",w:["Maintain scores (TS approver)"],acc:{aud:"V",ana:"V",tsv:"F",oa:"F"}},
+ {g:"me",n:"Dashboard",chk:1,d:"Target against actual across the monitoring taxonomy. Pick a structure and period (yearly, quarterly, monthly), then drill from a level to its nodes. A sub-page, By Organization, compares your organization with the ones you assigned indicators to.",w:[],acc:{aud:"V",ana:"V",mef:"V",mee:"V",mev:"V",mep:"V",oa:"V"}},
+ {g:"me",n:"KPI Assignment",chk:0,d:"Distributes M&E KPIs to organizations. Blocked for this account.",w:["Assign / distribute KPIs"],acc:{mef:"F",oa:"F"}},
+ {g:"me",n:"Data Entry",chk:1,d:"Pick a last-level node and enter target and performance values. Shows 'No reportable nodes yet' until a structure has last-level nodes.",w:["Enter target / performance","Save / submit"],acc:{mef:"F",mee:"F",oa:"F"}},
+ {g:"me",n:"Data Entry Schedule",chk:1,d:"Reporting windows by period type and entry type. Empty for this organization.",w:["Create / edit windows (M&E taxonomy manager)"],acc:{mee:"V",mev:"V",mep:"V",mef:"F",oa:"F"}},
+ {g:"me",n:"Data Validation",chk:1,d:"Pick a structure and node, select records, then validate, approve or reject them.",w:["Validate (validator)","Approve / reject (approver)"],acc:{mev:"F",mep:"F",oa:"F"}},
+ {g:"me",n:"Revision",chk:1,d:"Ask to revise an approved value, and grant or decline revision requests from organizations you oversee.",w:["Request revision","Grant / decline"],acc:{mev:"F",mep:"F",oa:"F"}},
+ {g:"rp",n:"Performance Report",chk:1,d:"Reports created when a schedule deadline asks for one. Tabs: Reports and Report Schedule. Filters by status, report, taxonomy, fiscal year, period and organization.",w:["Start / edit report (entry officer)","Validate (validator)","Approve (approver)","Templates and schedules (M&E taxonomy manager)"],acc:{aud:"V",ana:"V",mef:"F",mee:"F",mev:"F",mep:"F",oa:"F"}},
+ {g:"rp",n:"Document Repository",chk:1,d:"Plans, reports and other files with Submitted and Published states, access levels, file types and categories.",w:["Add document","New version","Edit"],acc:{aud:"V",ana:"V",mef:"F",mee:"F",mev:"V",mep:"V",oa:"F"}},
+ {g:"ad",n:"Users",chk:1,d:"Users filtered by organization, directorate, role and status, in list or grid. The list didn't load for this account. Admins invite users, assign roles per organization and send password resets.",w:["Invite user","Assign / revoke role","Resend invitation","Send password reset"],acc:{oa:"F"}},
+ {g:"ad",n:"Roles & Permissions",chk:1,d:"The 20 roles with descriptions and status. Open a role to see its permissions.",w:["Edit role permissions (org admin)"],acc:{aud:"V",ana:"V",oa:"F"}},
+ {g:"ad",n:"Integration",chk:0,d:"Connectors to other systems with field mapping, runs, a failed-items queue and code rules. Blocked for this account.",w:["Create / run / activate connector"],acc:{oa:"F"}},
+ {g:"ad",n:"Audit Logs",chk:0,d:"Every change with who, what and when, for the organization and its subordinate bodies. Blocked for this account.",w:[],acc:{aud:"V",oa:"V"}},
+ {g:"ad",n:"Exchange",chk:0,d:"Publish, approve and subscribe to indicator shares between institutions. Includes an inbox, subscriptions, transfers and connection health. Blocked for this account.",w:["Publish","Approve share","Subscribe"],acc:{ex:"F",oa:"F"}},
+ {g:"ad",n:"Settings",chk:0,d:"Instance settings, email configurations, languages, translations and notification admin. Blocked for this account.",w:["Change settings"],acc:{oa:"F"}}
+];
+const PG={ov:["Overview","var(--me)"],dm:["Data management & standardization","var(--fw)"],me:["Monitoring & evaluation","var(--acc)"],rp:["Reporting","var(--rep)"],ad:["Administration","var(--adm)"]};
+const m=document.getElementById('matrix');
+m.innerHTML=`<thead><tr><th>Page</th>${COLS.map(c=>`<th class="rot">${c[1]}</th>`).join('')}</tr></thead><tbody>`+
+  Object.keys(PG).map(g=>`<tr class="grp"><td colspan="${COLS.length+1}">${PG[g][0]}</td></tr>`+PP.filter(p=>p.g===g).map(p=>`<tr><td>${esc(p.n)}${p.chk?'<span class="chk">checked</span>':''}</td>${COLS.map(c=>{const a=p.acc[c[0]];return `<td>${a==='F'?'<span class="d-full" title="Can act"></span>':a==='V'?'<span class="d-view" title="View only"></span>':''}</td>`}).join('')}</tr>`).join('')).join('')+'</tbody>';
+const colName=Object.fromEntries(COLS);
+explorer('pnav','pdetail',PG,PP,10,p=>{const f=Object.entries(p.acc).filter(([k,v])=>v==='F').map(([k])=>colName[k]),v=Object.entries(p.acc).filter(([k,v])=>v==='V').map(([k])=>colName[k]);
+  return `<div class="k">Who can act</div>${f.length?tags(f):tags(['Nobody, view only'])}`+(v.length?`<div class="k">View only</div>${tags(v)}`:'')+`<div class="k">Checked with this account</div>${tags([p.chk?'Opened':'Blocked (/forbidden)'])}`});
+
+/* ---------- diagram helper ---------- */
+function drawER(id,W,H,nodes,edges,extra=''){
+  const svg=document.getElementById(id);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const N=Object.fromEntries(nodes.map(n=>[n.id,n]));let e='',l='';
+  for(const [a0,b0,lab,o={}] of edges){
+    const a=N[a0],b=N[b0];let d,mx,my;
+    if(o.d){d=o.d;mx=o.lx;my=o.ly}
+    else if(a.x+a.w<b.x||b.x+b.w<a.x){const r=a.x<b.x,x1=r?a.x+a.w:a.x,x2=r?b.x-2:b.x+b.w+2,y1=a.y+a.h/2,y2=b.y+b.h/2,c=(x1+x2)/2;d=`M${x1},${y1} C${c},${y1} ${c},${y2} ${x2},${y2}`;mx=c;my=(y1+y2)/2}
+    else{const cx=(Math.max(a.x,b.x)+Math.min(a.x+a.w,b.x+b.w))/2+(o.ox||0),dn=a.y<b.y,y1=dn?a.y+a.h:a.y,y2=dn?b.y-2:b.y+b.h+2;d=`M${cx},${y1} L${cx},${y2}`;mx=cx+6;my=(y1+y2)/2+4}
+    e+=`<path d="${d}" class="e ${o.dash?'d':''}" style="${o.c?`stroke:${o.c};stroke-width:1.8`:''}" marker-end="url(#${id}-a)"/>`;
+    if(lab)l+=`<text class="lbl" x="${mx}" y="${my}" ${o.anchor?`text-anchor="${o.anchor}"`:'text-anchor="middle"'}>${esc(lab)}</text>`;
+  }
+  let n='';
+  for(const b of nodes){
+    n+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" class="node${b.fill?' new':''}" style="stroke:${b.c||'var(--line)'};stroke-width:${b.k?2.5:1.5}${b.dash?';stroke-dasharray:5 4':''}"/>`+
+      `<text class="t" x="${b.x+12}" y="${b.y+20}">${esc(b.t)}</text>`+(b.s||[]).map((s,i)=>`<text class="s" x="${b.x+12}" y="${b.y+37+i*15}">${esc(s)}</text>`).join('');
+  }
+  svg.innerHTML=`<defs><marker id="${id}-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--muted)"/></marker></defs>${extra}${e}${n}${l}`;
+}
+
+/* ---------- Big picture ---------- */
+(()=>{const L=20,C=450,R=880,W=300,h=44,y0=70,st=54,cA='var(--fw)',cB='var(--ana)',cC='var(--rep)';
+ const rows=[
+  [["Plan → Policy Area → Goal → KRA","fixed 5-level hierarchy"],["M&E Taxonomy","structure → levels → nodes, configurable"],null],
+  [null,["Time-Series Taxonomy","structure → topics → nodes"],["Topic → Category","16 pillars · sector categories"]],
+  [["KPI","KPI code · weight · direction"],["Indicator Registry","one catalogue · versions · review"],["Indicator","code · frequency · same field set"]],
+  [["KPI Record","target · performance · score"],["Monitoring Record","target · performance · validate → approve"],null],
+  [null,["Time-Series Record","actual · validated → official"],["Annual / Quarter / Month data","value per period · verified"]],
+  [["Entry Period","opens data-entry windows"],["Entry Periods + Report Schedules","windows and deadlines"],null],
+  [["Analytical Report","narrative report per quarter"],["Performance Report","template · validate · approve"],null],
+  [["Document","uploaded files per org"],["Document Repository","versions · submitted / published"],["Document (File Archive)","per topic and category"]],
+  [["User · 5 roles","one role per user"],["Identity · 20 roles","many roles, scoped per organization"],["Admin · Category Mgr · Importer","access by category"]],
+  [["Organization tree","FDRE → ministries → affiliates"],["Institutional Structure","federal → ministry → … → woreda"],null],
+  [["Dashboards · Score Ranges","org and policy-area scores"],["M&E Dashboard · Command Center","target vs actual · snapshot"],["Overview · Data Explorer · Admas AI","charts · Excel export · AI chat"]],
+  [null,["Exchange · Integration · Data Quality","new in the portal"],["Projects → Sub-projects","Energy · Irrigation · Road"]]
+ ];
+ const nodes=[],edges=[];
+ rows.forEach((r,i)=>{const y=y0+i*st;
+  if(r[1])nodes.push({id:'c'+i,x:C,y,w:W,h,t:r[1][0],s:[r[1][1]],c:cC,k:1,fill:i===11});
+  if(r[0]){nodes.push({id:'l'+i,x:L,y,w:W,h,t:r[0][0],s:[r[0][1]],c:cA});edges.push(['l'+i,'c'+i,'',{c:cA}])}
+  if(r[2]){nodes.push({id:'r'+i,x:R,y,w:W,h,t:r[2][0],s:[r[2][1]],c:cB,dash:i===11});edges.push(['r'+i,'c'+i,'',{c:cB,dash:i===11}])}
+ });
+ const H=y0+rows.length*st+10;
+ const hd=`<rect x="${L-10}" y="10" width="${W+20}" height="${H-14}" rx="12" class="band-bg"/><rect x="${C-10}" y="10" width="${W+20}" height="${H-14}" rx="12" class="band-bg"/><rect x="${R-10}" y="10" width="${W+20}" height="${H-14}" rx="12" class="band-bg"/>`+
+  `<text class="hd fA" x="${L}" y="38">DPMES Classic</text><text class="s" x="${L}" y="55">the classic site</text>`+
+  `<text class="hd fC" x="${C}" y="38">National DPMES Portal</text><text class="s" x="${C}" y="55">the portal</text>`+
+  `<text class="hd fB" x="${R}" y="38">Time-Series site</text><text class="s" x="${R}" y="55">the time-series site</text>`;
+ drawER('bigsvg',1200,H,nodes,edges,hd);
+})();
+
+/* ---------- Time-Series ER ---------- */
+drawER('tssvg',960,560,[
+ {id:'adm',x:640,y:20,w:290,h:58,t:'Administrator',s:['topics · categories · indicators · users'],c:'var(--adm)'},
+ {id:'top',x:20,y:20,w:250,h:58,t:'Topic',s:['16 pillars, e.g. Green Legacy'],c:'var(--ana)'},
+ {id:'cat',x:20,y:140,w:250,h:58,t:'Category',s:['sector · National / Regional'],c:'var(--ana)'},
+ {id:'ind',x:20,y:260,w:250,h:90,t:'Indicator',s:['code · title ENG / AMH','frequency · unit · data_type','parent → Indicator (sub-indicators)'],c:'var(--ana)',k:1},
+ {id:'val',x:340,y:260,w:240,h:90,t:'Values',s:['AnnualData · QuarterData','MonthData (weekly, daily in Explorer)','one row per indicator × period'],c:'var(--fw)',k:1},
+ {id:'mgr',x:640,y:140,w:290,h:58,t:'Category Manager',s:['assigned categories + projects'],c:'var(--acc)'},
+ {id:'imp',x:640,y:260,w:290,h:58,t:'Data Importer',s:['enters values'],c:'var(--acc)'},
+ {id:'prj',x:640,y:400,w:290,h:58,t:'Project → Sub-project',s:['Energy · Irrigation · Road'],c:'var(--me)'},
+ {id:'doc',x:20,y:420,w:250,h:58,t:'Document',s:['topic · category · type · status'],c:'var(--me)'},
+ {id:'kpi',x:340,y:420,w:240,h:58,t:'KPIRecord',s:['same model name as Classic'],c:'var(--fw)',dash:1},
+ {id:'aud',x:340,y:20,w:240,h:58,t:'Audit Log',s:['create / update / delete on all models'],c:'var(--me)'}
+],[
+ ['top','cat','1 → many'],['cat','ind','1 → many'],['ind','val','1 → many'],
+ ['adm','mgr','creates'],['mgr','cat','assigned to'],
+ ['mgr','prj','assigned to',{d:'M930,169 C958,169 958,429 932,429',lx:950,ly:372,anchor:'end'}],
+ ['mgr','imp','oversees',{dash:1}],['imp','val','enters'],
+ ['doc','cat','tagged with',{d:'M20,449 C4,449 4,169 18,169',lx:140,ly:395}]
+]);
+
+/* ---------- Portal ER ---------- */
+drawER('ptsvg',1100,680,[
+ {id:'usr',x:20,y:20,w:200,h:58,t:'User',s:['email · status'],c:'var(--acc)'},
+ {id:'uoa',x:270,y:20,w:250,h:88,t:'Role assignment',s:['user × role × organization','scope: own_org / + subtree','effective from / to'],c:'var(--acc)',k:1},
+ {id:'rol',x:570,y:20,w:200,h:58,t:'Role',s:['20 roles'],c:'var(--acc)'},
+ {id:'prm',x:820,y:20,w:250,h:58,t:'Permission',s:['app.action_model codes'],c:'var(--acc)'},
+ {id:'org',x:270,y:150,w:250,h:58,t:'Organization',s:['tree · directorates'],c:'var(--fw)'},
+ {id:'ind',x:20,y:250,w:200,h:58,t:'Indicator',s:['code · owner organization'],c:'var(--rep)'},
+ {id:'ver',x:270,y:250,w:250,h:74,t:'Indicator Version',s:['formula · unit · dimensions','draft → review → approved → active'],c:'var(--rep)',k:1},
+ {id:'tss',x:20,y:380,w:200,h:58,t:'TS Structure',s:['→ levels → nodes'],c:'var(--ana)'},
+ {id:'tsn',x:290,y:380,w:230,h:58,t:'Node Indicator (TS)',s:['indicator placed in a node'],c:'var(--ana)'},
+ {id:'tsr',x:570,y:380,w:250,h:74,t:'Time-Series Record',s:['actual · period','draft → validated → official'],c:'var(--ana)',k:1},
+ {id:'asg',x:870,y:380,w:210,h:58,t:'Reporting assignment',s:['which org reports it'],c:'var(--ana)'},
+ {id:'mes',x:20,y:500,w:200,h:58,t:'M&E Structure',s:['→ levels → nodes'],c:'var(--fw)'},
+ {id:'men',x:290,y:500,w:230,h:58,t:'Node Indicator (M&E)',s:['KPI placed in a node'],c:'var(--fw)'},
+ {id:'mer',x:570,y:500,w:250,h:74,t:'Monitoring Record',s:['target · performance','entered → validated → approved'],c:'var(--fw)',k:1},
+ {id:'ep',x:870,y:500,w:210,h:58,t:'Entry Period',s:['reporting window'],c:'var(--fw)'},
+ {id:'rep',x:20,y:610,w:200,h:58,t:'Performance Report',s:['schedule · template'],c:'var(--me)'},
+ {id:'doc',x:290,y:610,w:230,h:58,t:'Document',s:['versions · access level'],c:'var(--me)'},
+ {id:'ex',x:570,y:610,w:250,h:58,t:'Exchange share',s:['publish → approve → subscribe'],c:'var(--me)'},
+ {id:'aud',x:870,y:610,w:210,h:58,t:'Audit Log',s:['every change'],c:'var(--me)'}
+],[
+ ['usr','uoa','has'],['uoa','rol','grants'],['rol','prm','bundles'],['uoa','org','at'],
+ ['ind','ver','versions'],['ver','tsn','placed in'],
+ ['ver','men','placed in',{d:'M270,300 C244,300 244,490 300,498',lx:238,ly:440,anchor:'end'}],
+ ['tss','tsn','holds'],['tsn','tsr','values'],['asg','tsr','who reports'],
+ ['mes','men','holds'],['men','mer','values'],['ep','mer','opens window'],
+ ['org','asg','reports',{d:'M520,180 C900,180 975,250 975,378',lx:860,ly:205,dash:1}],
+ ['ex','tsr','shares',{dash:1,d:'M820,630 C848,630 848,430 822,430',lx:842,ly:476,anchor:'end'}]
+]);
+
+/* ---------- Time-Series pages ---------- */
+const TG={pl:["Platform","var(--ana)"],da:["Data assets","var(--fw)"],wf:["Workflow","var(--acc)"],gv:["Governance","var(--adm)"]};
+const TP=[];
+explorer('tnav','tdetail',TG,TP,1);
+
+/* ---------- views ---------- */
+const views={big:'v-big',classic:'v-classic',timeseries:'v-timeseries',portal:'v-portal'};
+function route(){
+  let h=(location.hash||'#big').slice(1),target=null;
+  if(!views[h]){target=document.getElementById(h);const v=target&&target.closest('.view');h=v?v.id.slice(2):'big'}
+  for(const k in views){document.getElementById(views[k]).hidden=k!==h;const t=document.getElementById('t-'+k);t.setAttribute('aria-selected',k===h?'true':'false')}
+  if(target)requestAnimationFrame(()=>target.scrollIntoView());else if(views[(location.hash||'').slice(1)])window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+</script>
