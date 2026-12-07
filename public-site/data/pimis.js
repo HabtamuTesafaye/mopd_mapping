@@ -11,7 +11,7 @@ ATLAS.systems.push({
   audience: "Ministries, MoNS investment reviewers, Ministry of Finance",
   summary: "Takes every federal public investment project through six stages, from concept note to ex post evaluation, with screening, budget allocation, monthly fund releases, quarterly progress and lessons learned.",
   users: "Owning ministries prepare and report. MoNS reviews and decides. MoF allocates and releases money. Regions and auditors read.",
-  gaps: "Runs on its own login, organizations and results indicators, separate from the National Portal. Projects also appear in the Time-Series site.",
+  gaps: "Stands alone: its own login, organizations, roles and results indicators. No link to the other three systems was found. Some ideas overlap with them (results indicators, quarterly progress, a project list in Time-Series), but nothing is shared.",
 
   size: [1190, 670],
   entities: [

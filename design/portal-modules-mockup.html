@@ -164,7 +164,7 @@ label.f small{font-weight:400;color:var(--ink-2)}
       <li>Data entry starts from your tasks ("due by"), not from choosing a structure, a level and an indicator.</li>
       <li>Plain words: Structures instead of Taxonomy, no internal codes on everyday screens, counts on what needs action.</li>
       <li>Nothing about permissions changes. It reuses the roles the Portal already has.</li>
-      <li>PIMIS (public investment) appears as one more module behind the same login, instead of a separate site. Try "Project preparer".</li>
+      <li>Optional: PIMIS (public investment) is a separate system today. If the ministries decide to join it, it could appear as one more module behind the same login. Try "Project preparer".</li>
     </ul>
   </details>
 </section>
@@ -188,7 +188,7 @@ const MODULES={
  setup:{name:"Set up",icon:"setup",text:"Indicators, structures, who reports what, and when.",menu:["Indicators","Structures","Who reports what","Reporting windows","Metadata"]},
  analyse:{name:"Analyse",icon:"analyse",text:"Results against targets, statistics and data quality.",menu:["Overview","By organization","Statistics","Data quality","Reports"]},
  admin:{name:"Administer",icon:"admin",text:"People, roles, connections and the audit trail.",menu:["People","Roles","Connections","Data sharing","Audit trail","Settings"]},
- invest:{name:"Public investment",icon:"invest",text:"Projects from concept note to evaluation (today's PIMIS).",menu:["My projects","Waiting for me","Funds and warrants","Progress reports","Portfolio","Lessons"]}
+ invest:{name:"Public investment",icon:"invest",text:"Projects from concept note to evaluation. A separate system today (PIMIS).",menu:["My projects","Waiting for me","Funds and warrants","Progress reports","Portfolio","Lessons"]}
 };
 /* Personas map to the Portal's existing roles */
 const PERSONAS=[
@@ -296,7 +296,7 @@ function projects(){
   return `<h1>My projects</h1><p class="sub">Every project your ministry owns, by stage. The concept note window is open until the end of the quarter.</p>
    <div class="chips" role="list" aria-label="Stages">${stages.map(s=>`<span role="listitem" class="pill todo">${s}</span>`).join("")}</div>
    <div class="rows" style="margin-top:18px">${P.map(p=>`<div class="row"><b>${esc(p[0])}</b><small>${esc(p[1])}: ${esc(p[2])}</small><span class="st pill ${p[3]}">${esc(p[1])}</span></div>`).join("")}</div>
-   <p class="note">Same login and organization tree as the rest of the Portal. Indicators from each project's results chain can join the national registry, and quarterly progress can feed M&amp;E.</p>`;
+   <p class="note">Proposal only. Today PIMIS is a separate system with its own login. This shows how it could look if the ministries decide to bring it behind the same login.</p>`;
 }
 function analyse(){
   const k=[["Indicators on track","64%","On track",64,"done"],["At risk","11 indicators","At risk",22,"risk"],["Reported on time","78%","Needs attention",78,"draft"],["Data quality","65","Needs attention",65,"draft"]];

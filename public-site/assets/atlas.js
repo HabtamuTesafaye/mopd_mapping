@@ -177,6 +177,7 @@
           <p class="lead">Each row is one part of ${HUB ? esc(HUB.name) : "the hub"}, with the parts of the older systems that feed it. Click any box for details.</p>
           <div class="frame scroll"><svg id="dots" role="group" aria-label="Where each part of the older systems lives in the hub"></svg></div>
           ${(O.notCarried || []).length ? `<p class="note">Not carried over yet: ${O.notCarried.map(esc).join(", ")}.</p>` : ""}
+          ${O.standalone ? `<p class="note">${esc(O.standalone)}</p>` : ""}
         </section>
         <section class="block" id="overview-change"><h2>What changes</h2>
           <div class="frame scroll"><table class="ba"><thead><tr><th>Before</th><th></th><th>After</th></tr></thead><tbody>${ba}</tbody></table></div>
@@ -262,7 +263,7 @@
   /* ---------- connect-the-dots (generic: any number of systems around one hub) ---------- */
   (function dots() {
     const svg = $("#dots"); if (!svg || !HUB) return;
-    const cols = ORDER; const CW = 300, GAP = 120, TOP = 64;
+    const cols = ORDER.filter((id) => id === HUB.id || A.bridges.some(([s, b]) => s.startsWith(id + ":") && b.startsWith(HUB.id + ":"))); const CW = 300, GAP = 120, TOP = 64;
     const x = (i) => i * (CW + GAP);
     const rows = []; const used = new Set();
     HUB.entities.forEach((he) => {
