@@ -201,6 +201,30 @@ table.matrix tr.grp td{background:var(--sunken);font:600 11px var(--f-body);lett
 .d-view{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
 .chk{font-size:10px;font-weight:600;color:var(--muted);margin-left:6px}
 .muted{color:var(--muted)}
+/* why + idea */
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.why{grid-template-columns:1fr}}
+.sys{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;border-top:4px solid var(--c);display:grid;gap:10px;align-content:start;min-width:0}
+.sys .q{font:600 17px/1.3 var(--f-display);text-wrap:balance}
+.sys .who{font-size:12px;color:var(--muted)}
+.sys dl{margin:0;display:grid;gap:8px}
+.sys dt{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sys dd{margin:2px 0 0;font-size:14px}
+.sys dd.gap{color:var(--danger)}
+.idea{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+@media(max-width:900px){.idea{grid-template-columns:1fr}}
+.thesis{padding:22px;border-radius:10px;background:var(--accent-soft)}
+.thesis b{display:block;font:600 21px/1.3 var(--f-display);text-wrap:balance;margin-bottom:10px}
+.thesis p{font-size:14.5px;max-width:58ch}
+.ba{width:100%;border-collapse:collapse;font-size:13.5px}
+.ba th{background:var(--sunken)}
+.ba td:first-child{color:var(--muted)}
+.ba td:nth-child(2){color:var(--muted);text-align:center;width:24px}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px}
+.pillar{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.pillar b{display:block;font:600 14px var(--f-display);margin-bottom:4px}
+.pillar span{font-size:13px;color:var(--muted)}
+
 .k{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:16px;margin-bottom:6px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:12.5px;padding:3px 9px;border-radius:6px;background:var(--sunken)}
@@ -553,11 +577,73 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}
 <!-- ===================== BIG PICTURE ===================== -->
 <div class="view" id="v-big" hidden>
 <nav class="bar" aria-label="Big picture sections">
-  <div class="wrap"><a href="#b-map">Connect the dots</a><a href="#b-tracks">Two kinds of tracking</a><a href="#b-levels">Federal to woreda</a><a href="#b-table">Page by page</a></div>
+  <div class="wrap"><a href="#b-why">What each solves</a><a href="#b-map">Connect the dots</a><a href="#b-tracks">Two kinds of tracking</a><a href="#b-levels">Federal to woreda</a><a href="#b-table">Page by page</a></div>
 </nav>
 <main class="wrap">
+<section id="b-why">
+  <div class="sec-head"><span class="num">01</span><h2>What each system solves, and the idea</h2>
+    <p>Three systems, three questions. The portal exists because the government needs all three answered in one place, for every level of government.</p></div>
+  <div class="why">
+    <div class="sys" style="--c:var(--fw)">
+      <span class="who">DPMES Classic · for planners and ministries</span>
+      <span class="q">Are we delivering the national plan?</span>
+      <dl>
+        <div><dt>Solves</dt><dd>Turns the 10-year plan into goals, KRAs and KPIs, gives each ministry targets, collects actual performance every quarter and scores it. One national scorecard of who is on track.</dd></div>
+        <div><dt>Main users</dt><dd>Planning ministry analysts, ministry M&amp;E officers, leadership reading the dashboards.</dd></div>
+        <div><dt>Falls short</dt><dd class="gap">Federal and ministry level only. One approval step. KPIs live only here and are defined differently from the statistics.</dd></div>
+      </dl>
+    </div>
+    <div class="sys" style="--c:var(--ana)">
+      <span class="who">Time-Series site · for statisticians and analysts</span>
+      <span class="q">What are the numbers, and how are they changing?</span>
+      <dl>
+        <div><dt>Solves</dt><dd>Keeps a long history of national statistics (economy, sectors, flagship programmes) by year, quarter and month, so trends can be explored, exported and asked about.</dd></div>
+        <div><dt>Main users</dt><dd>Data importers entering figures, category managers responsible for sectors, analysts using the explorer.</dd></div>
+        <div><dt>Falls short</dt><dd class="gap">No targets, so it can't say whether results are good or bad. Access is by category, not by organization. Its indicators overlap with Classic's KPIs.</dd></div>
+      </dl>
+    </div>
+    <div class="sys" style="--c:var(--rep)">
+      <span class="who">National Portal · for every level of government</span>
+      <span class="q">One trusted source for both questions, from federal to woreda.</span>
+      <dl>
+        <div><dt>Solves</dt><dd>Merges the two: one indicator catalogue, one organization tree, one login. Each indicator can be tracked against a target, over time, or both.</dd></div>
+        <div><dt>Main users</dt><dd>Every institution: woredas, zones, regions and ministries enter and validate their own data. Parents approve. Analysts and auditors read.</dd></div>
+        <div><dt>Adds</dt><dd>Versioned indicators with review, two-step validation, scoped roles, data sharing between institutions, connectors and data-quality scores.</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="idea">
+    <div class="thesis">
+      <b>The idea: define each indicator once, collect it where it happens, and trust it everywhere.</b>
+      <p>A woreda enters its value. Its own validator checks it. The level above approves it. From then on, the same number feeds the national scorecard (performance tracking) and the national statistics (time tracking), and can be shared with other institutions, without anyone retyping it.</p>
+    </div>
+    <div class="frame scroll">
+      <table class="ba">
+        <thead><tr><th>Before: two separate systems</th><th></th><th>After: one portal</th></tr></thead>
+        <tbody>
+          <tr><td>The same indicator defined twice, in different ways</td><td>→</td><td>One registry with versions and an approval workflow</td></tr>
+          <tr><td>Two logins, two kinds of permission</td><td>→</td><td>One login. Roles are granted per organization.</td></tr>
+          <tr><td>Data collected at ministry level</td><td>→</td><td>Data entered where it happens, down to the woreda</td></tr>
+          <tr><td>One approve step, or none</td><td>→</td><td>Validated by the source, approved by the parent</td></tr>
+          <tr><td>Targets and statistics kept apart</td><td>→</td><td>Both tracks on the same indicator</td></tr>
+          <tr><td>Figures copied between systems by hand</td><td>→</td><td>Shared through exchange and connectors</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pillars">
+    <div class="pillar"><b>One definition</b><span>Indicator Registry</span></div>
+    <div class="pillar"><b>One hierarchy</b><span>Federal → region → zone → woreda</span></div>
+    <div class="pillar"><b>One identity</b><span>Scoped roles per organization</span></div>
+    <div class="pillar"><b>Two tracks</b><span>Target vs actual, and actuals over time</span></div>
+    <div class="pillar"><b>Trusted data</b><span>Validate, approve, audit</span></div>
+  </div>
+</section>
+
 <section id="b-map">
-  <div class="sec-head"><span class="num">01</span><h2>Connect the dots</h2>
+  <div class="sec-head"><span class="num">02</span><h2>Connect the dots</h2>
     <p>Each row is one concept. The lines show where each piece of the two older systems lives in the portal: green from DPMES Classic, blue from the Time-Series site. Shaded boxes are new in the portal.</p></div>
   <div class="frame pad">
     <div class="scroll"><svg id="bigsvg" width="100%" style="min-width:900px;display:block" role="img" aria-label="Mapping of DPMES Classic and Time-Series concepts into the National Portal"></svg></div>
@@ -572,7 +658,7 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}
 </section>
 
 <section id="b-tracks">
-  <div class="sec-head"><span class="num">02</span><h2>Two kinds of tracking</h2>
+  <div class="sec-head"><span class="num">03</span><h2>Two kinds of tracking</h2>
     <p>The portal runs both side by side, on the same indicators, organizations and users.</p></div>
   <div class="tracks">
     <div class="track" style="--c:var(--fw)"><h3>Performance tracking <span class="muted" style="font-weight:400;font-size:13px">from DPMES Classic</span></h3>
@@ -585,7 +671,7 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}
 </section>
 
 <section id="b-levels">
-  <div class="sec-head"><span class="num">03</span><h2>From federal to woreda</h2>
+  <div class="sec-head"><span class="num">04</span><h2>From federal to woreda</h2>
     <p>The portal is meant to run at every level of government. Its role scopes are what make that work: a role is granted at one organization, either for that organization alone (<code>own_org</code>) or for everything below it (<code>own_org_and_subtree</code>).</p></div>
   <div class="frame pad ladder">
     <div class="rung"><b>Federal (FDRE)</b><span>Sees and approves everything below it. Classic DPMES works at this level today.</span></div>
@@ -598,7 +684,7 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}
 </section>
 
 <section id="b-table">
-  <div class="sec-head"><span class="num">04</span><h2>Page by page</h2>
+  <div class="sec-head"><span class="num">05</span><h2>Page by page</h2>
     <p>Where each older page ended up in the portal.</p></div>
   <div class="frame scroll">
   <table>
