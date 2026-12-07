@@ -74,7 +74,7 @@
       }
       const c = o.c || "var(--ink-2)";
       const cls = ["edge", o.dash ? "dash" : "", o.key ? "key" : "", o.bridge ? "bridge" : ""].join(" ");
-      e += `<path d="${d}" class="${cls}" data-a="${esc(a.key || a.id)}" data-b="${esc(b.key || b.id)}" style="stroke:${c}" marker-end="url(#${mid}-${colors.indexOf(c)})"/>`;
+      e += `<path d="${d}" class="${cls}" data-a="${esc(a.key || a.id)}" data-b="${esc(b.key || b.id)}" style="stroke:${c}" ${o.bridge ? "" : `marker-end="url(#${mid}-${colors.indexOf(c)})"`}/>`;
       if (lab && !o.d && o.lx !== undefined) { mx = o.lx; my = o.ly; }
       else if (lab && !o.d) { const p = clearSpot(lab, mx, my, o.anchor || "start", nodes); mx = p[0]; my = p[1]; }
       if (lab) l += `<text class="elabel${o.bridge ? " blabel" : ""}" data-a="${esc(a.key || a.id)}" data-b="${esc(b.key || b.id)}" x="${mx}" y="${my}" text-anchor="${o.anchor || (mx === undefined ? "middle" : (o.d ? "start" : "start"))}">${esc(lab)}</text>`;
@@ -84,9 +84,9 @@
       const rx = b.pill ? Math.min(b.h / 2, 26) : 8;
       n += `<g class="node${b.key ? " clickable" : ""}${b.k ? " strong" : ""}" ${b.key ? `data-key="${esc(b.key)}" tabindex="0" role="button" aria-label="${esc(b.t)}"` : ""}>` +
         `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${rx}" class="box${b.fill ? " filled" : ""}"${b.dash ? ' style="stroke-dasharray:5 4"' : ""}/>` +
-        (b.c ? `<rect class="mark" x="${b.x + (b.pill ? 12 : 0)}" y="${b.y + (b.pill ? 14 : 10)}" width="4" height="${b.h - (b.pill ? 28 : 20)}" rx="2" style="fill:${b.c}"/>` : "") +
-        `<text class="nt" x="${b.x + 14}" y="${b.y + 22}">${esc(b.t)}</text>` +
-        (b.s || []).map((s, i) => `<text class="ns" x="${b.x + 14}" y="${b.y + 40 + i * 16}">${esc(s)}</text>`).join("") +
+        (b.c ? `<rect class="mark" x="${b.x + (b.pill ? 16 : 9)}" y="${b.y + (b.pill ? 15 : 11)}" width="3" height="${b.h - (b.pill ? 30 : 22)}" rx="1.5" style="fill:${b.c}"/>` : "") +
+        `<text class="nt" x="${b.x + (b.pill ? 28 : 21)}" y="${b.y + 22}">${esc(b.t)}</text>` +
+        (b.s || []).map((s, i) => `<text class="ns" x="${b.x + (b.pill ? 28 : 21)}" y="${b.y + 40 + i * 16}">${esc(s)}</text>`).join("") +
         `</g>`;
     });
     return defs + (opts.under || "") + e + n + l;
@@ -241,7 +241,7 @@
     if (!svg || svg.dataset.fitted || !svg.getBoundingClientRect().width) return;
     $$(".node", svg).forEach((g) => {
       const r = g.querySelector("rect"); if (!r) return;
-      const max = +r.getAttribute("width") - 24;
+      const max = +r.getAttribute("width") - (+r.getAttribute("rx") > 8 ? 42 : 32);
       $$("text", g).forEach((t) => {
         const len = t.getComputedTextLength(); if (len <= max) return;
         const fs = parseFloat(getComputedStyle(t).fontSize);
@@ -329,7 +329,7 @@
     const N = new Map(nodes.map((n) => [n.key, n]));
     A.bridges.forEach(([a, b, lab]) => {
       const na = N.get(a), nb = N.get(b); if (!na || !nb) return;
-      const r = na.x < nb.x; const x1 = r ? na.x + na.w : na.x, x2 = r ? nb.x : nb.x + nb.w, y1 = na.y + na.h / 2, y2 = nb.y + nb.h / 2;
+      const r = na.x < nb.x; const x1 = r ? na.x + na.w + 8 : na.x - 8, x2 = r ? nb.x - 8 : nb.x + nb.w + 8, y1 = na.y + na.h - Math.min(14, na.h * 0.25), y2 = nb.y + nb.h - Math.min(14, nb.h * 0.25);
       const dx = Math.max(120, Math.abs(x2 - x1) * 0.45) * (r ? 1 : -1);
       edges.push([a, b, lab, { bridge: true, dash: true, c: "var(--ink-2)", d: `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`, lx: (x1 + x2) / 2, ly: (y1 + y2) / 2 - 6, anchor: "middle" }]);
       under += `<circle class="xfer" cx="${x1}" cy="${y1}" r="5" data-a="${esc(a)}" data-b="${esc(b)}"/><circle class="xfer" cx="${x2}" cy="${y2}" r="5" data-a="${esc(a)}" data-b="${esc(b)}"/>`;
