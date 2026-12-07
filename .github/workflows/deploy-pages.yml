@@ -31,6 +31,9 @@ jobs:
             exit 1
           fi
 
+      - name: Stamp file links with this release
+        run: sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" public-site/index.html
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

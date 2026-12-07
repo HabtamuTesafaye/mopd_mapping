@@ -58,11 +58,11 @@ ATLAS.systems.push({
   links: [
     ["usr", "uoa", "has"], ["uoa", "rol", "grants"], ["rol", "prm", "bundles"], ["uoa", "org", "at"],
     ["ind", "ver", "versions"], ["ver", "tsn", "placed in"],
-    ["ver", "men", "placed in", { d: "M270,300C244,300 244,490 300,498", lx: 238, ly: 440, anchor: "end" }],
-    ["tss", "tsn", "holds"], ["tsn", "tsr", "values", { key: true }], ["asg", "tsr", "who reports"],
-    ["mes", "men", "holds"], ["men", "mer", "values", { key: true }], ["ep", "mer", "opens window"],
+    ["ver", "men", "placed in", { d: "M270,300C244,300 244,490 300,498", lx: 250, ly: 354, anchor: "start" }],
+    ["tss", "tsn", "holds"], ["tsn", "tsr", "values", { key: true }], ["asg", "tsr", "who reports", { lx: 845, ly: 372, anchor: "middle" }],
+    ["mes", "men", "holds"], ["men", "mer", "values", { key: true }], ["ep", "mer", "opens window", { lx: 845, ly: 492, anchor: "middle" }],
     ["org", "asg", "reports", { dash: true, d: "M520,180C900,180 975,250 975,378", lx: 860, ly: 205 }],
-    ["ex", "tsr", "shares", { dash: true, d: "M820,630C848,630 848,430 822,430", lx: 842, ly: 476, anchor: "end" }]
+    ["ex", "tsr", "shares", { dash: true, d: "M820,630C848,630 848,430 822,430", lx: 852, ly: 596, anchor: "start" }]
   ],
 
   flows: [

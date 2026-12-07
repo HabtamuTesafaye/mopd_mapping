@@ -59,7 +59,7 @@
     const N = new Map(nodes.map((n) => [n.id, n]));
     const mid = "m" + ++markerSeq;
     const colors = [...new Set(edges.map((e) => (e[3] && e[3].c) || "var(--ink-2)"))];
-    let defs = "<defs>" + colors.map((c, i) => `<marker id="${mid}-${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:${c}"/></marker>`).join("") + "</defs>";
+    let defs = "<defs>" + colors.map((c, i) => `<marker id="${mid}-${i}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:${c}"/></marker>`).join("") + "</defs>";
     let e = "", l = "";
     edges.forEach(([a0, b0, lab, o = {}], idx) => {
       const a = N.get(a0), b = N.get(b0); if (!a || !b) return;
@@ -67,7 +67,7 @@
       if (o.d) { d = o.d; mx = o.lx; my = o.ly; }
       else if (a.x + a.w < b.x || b.x + b.w < a.x) {
         const r = a.x < b.x, x1 = r ? a.x + a.w : a.x, x2 = r ? b.x - 2 : b.x + b.w + 2, y1 = a.y + a.h / 2, y2 = b.y + b.h / 2, c = (x1 + x2) / 2;
-        d = `M${x1},${y1} C${c},${y1} ${c},${y2} ${x2},${y2}`; mx = c; my = (y1 + y2) / 2 - 4;
+        d = `M${x1},${y1} C${c},${y1} ${c},${y2} ${x2},${y2}`; mx = c; my = Math.min(y1, y2) - 8; o = Object.assign({ anchor: "middle", auto: true }, o);
       } else {
         const cx = (Math.max(a.x, b.x) + Math.min(a.x + a.w, b.x + b.w)) / 2, dn = a.y < b.y, y1 = dn ? a.y + a.h : a.y, y2 = dn ? b.y - 2 : b.y + b.h + 2;
         d = `M${cx},${y1} L${cx},${y2}`; mx = cx + 8; my = (y1 + y2) / 2 + 4;
@@ -75,6 +75,8 @@
       const c = o.c || "var(--ink-2)";
       const cls = ["edge", o.dash ? "dash" : "", o.key ? "key" : "", o.bridge ? "bridge" : ""].join(" ");
       e += `<path d="${d}" class="${cls}" data-a="${esc(a.key || a.id)}" data-b="${esc(b.key || b.id)}" style="stroke:${c}" marker-end="url(#${mid}-${colors.indexOf(c)})"/>`;
+      if (lab && !o.d && o.lx !== undefined) { mx = o.lx; my = o.ly; }
+      else if (lab && !o.d) { const p = clearSpot(lab, mx, my, o.anchor || "start", nodes); mx = p[0]; my = p[1]; }
       if (lab) l += `<text class="elabel${o.bridge ? " blabel" : ""}" data-a="${esc(a.key || a.id)}" data-b="${esc(b.key || b.id)}" x="${mx}" y="${my}" text-anchor="${o.anchor || (mx === undefined ? "middle" : (o.d ? "start" : "start"))}">${esc(lab)}</text>`;
     });
     let n = "";
@@ -90,6 +92,15 @@
     return defs + (opts.under || "") + e + n + l;
   }
 
+  /* Move an edge label off any box it would cover: try the spot, then above, below, and to the sides. */
+  function clearSpot(lab, x, y, anchor, nodes) {
+    const w = String(lab).length * 6.4 + 6, h = 14;
+    const box = (cx, cy) => { const left = anchor === "middle" ? cx - w / 2 : anchor === "end" ? cx - w : cx; return [left, cy - h + 3, left + w, cy + 3]; };
+    const hits = (b) => nodes.some((n) => b[0] < n.x + n.w + 2 && b[2] > n.x - 2 && b[1] < n.y + n.h + 2 && b[3] > n.y - 2);
+    const tries = [[x, y], [x, y - 12], [x, y + 20], [x, y - 24], [x + w / 2 + 6, y], [x - w / 2 - 6, y], [x, y + 32]];
+    for (const t of tries) if (!hits(box(t[0], t[1]))) return t;
+    return [x, y];
+  }
   function systemNodes(s, ox = 0, oy = 0) {
     return s.entities.map((e) => ({
       id: e.id, key: `${s.id}:${e.id}`, x: e.x + ox, y: e.y + oy, w: e.w, h: e.h, t: e.name, s: e.sub || [],
@@ -225,6 +236,20 @@
         }).join("")}</tr>`).join("")).join("") + "</tbody>";
   }
 
+  /* Shrink any title or detail line that is wider than its box (runs once per svg, when visible). */
+  function fitText(svg) {
+    if (!svg || svg.dataset.fitted || !svg.getBoundingClientRect().width) return;
+    $$(".node", svg).forEach((g) => {
+      const r = g.querySelector("rect"); if (!r) return;
+      const max = +r.getAttribute("width") - 24;
+      $$("text", g).forEach((t) => {
+        const len = t.getComputedTextLength(); if (len <= max) return;
+        const fs = parseFloat(getComputedStyle(t).fontSize);
+        t.style.fontSize = Math.max(9, (fs * max) / len).toFixed(2) + "px";
+      });
+    });
+    svg.dataset.fitted = "1";
+  }
   /* ---------- per-system diagrams ---------- */
   A.systems.forEach((s) => {
     const svg = $(`#er-${s.id}`); if (!svg) return;
@@ -463,6 +488,7 @@
     $$("main > section.view").forEach((v) => (v.hidden = v.id !== viewId));
     $$("[data-nav]").forEach((a) => a.setAttribute("aria-current", a.dataset.nav === viewId ? "page" : "false"));
     document.body.dataset.view = viewId;
+    requestAnimationFrame(() => $$(`#${viewId} svg`).forEach(fitText));
     if (viewId === "atlas" && !map.dataset.inited && map.getBoundingClientRect().width) { map.dataset.inited = "1"; home(); }
   }
   function route() {

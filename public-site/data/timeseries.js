@@ -51,9 +51,9 @@ ATLAS.systems.push({
   links: [
     ["top", "cat", "1 to many"], ["cat", "ind", "1 to many"], ["ind", "val", "1 to many", { key: true }],
     ["adm", "mgr", "creates"], ["mgr", "cat", "assigned to"],
-    ["mgr", "prj", "assigned to", { d: "M930,169C958,169 958,437 932,437", lx: 950, ly: 372, anchor: "end" }],
+    ["mgr", "prj", "assigned to", { d: "M930,169C958,169 958,437 932,437", lx: 940, ly: 372, anchor: "end" }],
     ["mgr", "imp", "approves uploads"], ["imp", "val", "uploads", { key: true }],
-    ["doc", "cat", "tagged with", { d: "M20,449C4,449 4,169 18,169", lx: 140, ly: 395 }]
+    ["doc", "cat", "tagged with", { d: "M20,449C4,449 4,169 18,169", lx: 26, ly: 392, anchor: "start" }]
   ],
 
   flows: [
