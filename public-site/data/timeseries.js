@@ -10,7 +10,7 @@ ATLAS.systems.push({
   audience: "Statisticians and analysts",
   summary: "Keeps a long history of national statistics (economy, sectors, flagship programmes) by year, quarter and month, so trends can be explored, exported and asked about.",
   users: "Data importers uploading figures, category managers approving them, analysts using the explorer.",
-  gaps: "No targets, so it can't say whether a result is good or bad. Access is by category, not by organization. Its indicators overlap with Classic's KPIs.",
+  gaps: "Stores a target next to each value, but nothing seen turns it into a score or a band, so it can't say how a result ranks. Access is by category, not by organization. Its indicators overlap with Classic's KPIs.",
 
   size: [960, 500],
   entities: [

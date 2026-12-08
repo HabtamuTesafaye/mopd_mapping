@@ -37,7 +37,7 @@ ATLAS.overview = {
     ["Two logins, two kinds of permission", "One login, with roles granted per organization"],
     ["Data collected at ministry level", "Data entered where it happens, down to the woreda"],
     ["One approve step, or none", "Validated by the source, approved by the parent"],
-    ["Targets and statistics kept apart", "Both tracks on the same indicator"],
+    ["Scoring in one system, long statistical history in another", "Both tracks on the same indicator"],
     ["Figures copied between systems by hand", "Shared through exchange and connectors"]
   ],
   tracks: [
