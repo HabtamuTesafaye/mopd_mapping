@@ -53,6 +53,59 @@ ATLAS.overview = {
     ["Zone", "Another level in the organization tree."],
     ["Woreda", "Where data starts. Some indicators already count woredas."]
   ],
+  performance: {
+    headline: "Today the two kinds of data are linked by the indicator, not by a calculation.",
+    lead: "They share the same indicator, organization and period. No step was found that turns a time-series value into a performance score, so time-series data alone shows what was measured, not how well an organization did.",
+    keys: [
+      ["Same indicator", "One entry in the registry, used by both tracks."],
+      ["Same organization", "The owner and the reporter are the same organization tree."],
+      ["Same period", "Both tracks record values by year, quarter or month."]
+    ],
+    sides: [
+      { title: "Time-series record", text: "The actual value for a period. It is validated, then published as official. Values roll up from child organizations to their parent, and a roll-up needs an endorsement. No target and no score." },
+      { title: "Monitoring record", text: "A target and a performance value for a period. The organization validates it, the parent approves it, and the dashboards compare target with actual. This is where scores and bands come from." }
+    ],
+    calc: [
+      { system: "classic", status: "Confirmed", text: "Score is actual divided by target times 100, capped at 100, for indicators where higher is better. Goal, policy area and organization scores are weighted averages of the scores below. A band gives the label and colour." },
+      { system: "portal", status: "Seen, formula not confirmed", text: "Stores a target and a performance value for each node and period, and the dashboards compare them. The exact scoring rule could not be checked." },
+      { system: "timeseries", status: "Seen", text: "Stores a target next to each value, but no score or band was seen." }
+    ],
+    checks: [
+      "Pick one indicator that sits in both tracks, then one organization and one period.",
+      "Compare the monitoring performance with the official time-series value. If they differ, they are separate copies.",
+      "Open the monitoring performance field. If someone can type it, it is not read from the time series.",
+      "Check the indicator's source type. Manual entry means typed. Derived or Integration means calculated or pulled."
+    ],
+    needs: [
+      ["A target", "For the same indicator, organization and period. The monitoring record already has one."],
+      ["One actual value", "Entered once and validated once. The monitoring performance should read the official time-series value instead of being typed again."],
+      ["A scoring rule", "Whether higher or lower is better, a cap, a weight and the bands."]
+    ],
+    cautions: [
+      "A national statistic is not one ministry's result. Score an organization only on indicators it owns or reports, and keep national statistics as context.",
+      "Data quality scores in the time-series track measure how well an organization reports (complete, on time, consistent). They do not measure results."
+    ],
+    evidence: {
+      lead: "Organizations enter their own target and performance, so a monitoring record is self-reported. Official time-series values can act as a check on it. They should support the entered figure, not silently replace it.",
+      works: [
+        "Same indicator, same organization and same period.",
+        "Same unit and the same way of counting (period, cumulative or net change).",
+        "The time-series value is official, meaning it was validated at its source."
+      ],
+      limits: [
+        "National statistics that many organizations influence, such as growth rates.",
+        "Indicators that exist in only one of the two tracks.",
+        "Values that arrive later than the performance report."
+      ],
+      rule: "Show the official value next to the entered performance when the parent organization approves. Flag a difference above an agreed tolerance and ask for a note. Keep the entered value as the one that is scored unless the approver changes it.",
+      independence: "Time-series values are validated at their source before they become official. Monitoring values are validated by the organization and approved by the parent. Whether the time-series check is independent of the reporter was not confirmed."
+    },
+    unknown: [
+      "The score formula for indicators where lower is better.",
+      "How child organizations roll up into a parent, and with which weights.",
+      "The Portal's own M&E scoring rule."
+    ]
+  },
   notCarried: ["Admas AI assistant", "Classic score bands", "Time-Series projects"],
   standalone: "PIMIS stands alone. No link to the other three systems was found: it has its own login, organizations, roles and indicators."
 };

@@ -148,6 +148,32 @@
     </section>`;
   }
 
+  function performanceBlock() {
+    const P = O.performance; if (!P) return "";
+    const keys = P.keys.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join("");
+    const sides = P.sides.map((x) => `<div class="side2"><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p></div>`).join("");
+    const calc = P.calc.map((c) => { const s = SYS.get(c.system); return `<li><span class="csys" style="--c:${s ? s.color : "var(--ink-2)"}"><span class="sw" aria-hidden="true"></span>${esc(s ? s.name : c.system)}</span><span class="cstat">${esc(c.status)}</span><p>${esc(c.text)}</p></li>`; }).join("");
+    const checks = P.checks.map((c) => `<li>${esc(c)}</li>`).join("");
+    const needs = P.needs.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join("");
+    const list = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
+    return `<section class="block" id="overview-performance"><h2>Performance and time-series data</h2>
+      <p class="lead">${esc(P.lead)}</p>
+      <p class="verdict">${esc(P.headline)}</p>
+      <h3 class="sub">What links them</h3><ul class="keys">${keys}</ul>
+      <h3 class="sub">Two records, two jobs</h3><div class="sides2">${sides}</div>
+      <h3 class="sub">How performance is calculated</h3><ul class="calc">${calc}</ul>
+      <h3 class="sub">How to tell whether they are connected</h3><ol class="checks">${checks}</ol>
+      <h3 class="sub">What it takes for time-series data to represent organization performance</h3><ol class="needs">${needs}</ol>
+      <ul class="cautions">${list(P.cautions)}</ul>
+      ${P.evidence ? `<h3 class="sub">Using time-series data as evidence</h3>
+        <p class="lead">${esc(P.evidence.lead)}</p>
+        <div class="sides2"><div class="side2"><h4>It works when</h4><ul>${list(P.evidence.works)}</ul></div><div class="side2"><h4>It does not work when</h4><ul>${list(P.evidence.limits)}</ul></div></div>
+        <p class="rule"><b>Suggested rule.</b> ${esc(P.evidence.rule)}</p>
+        <p class="note">${esc(P.evidence.independence)}</p>` : ""}
+      <h3 class="sub">Still to confirm in the source code</h3><ul class="cautions">${list(P.unknown)}</ul>
+    </section>`;
+  }
+
   function overviewView() {
     const cards = ORDER.map((id) => {
       const s = SYS.get(id);
@@ -183,6 +209,7 @@
           <div class="frame scroll"><table class="ba"><thead><tr><th>Before</th><th></th><th>After</th></tr></thead><tbody>${ba}</tbody></table></div>
         </section>
         <section class="block" id="overview-tracks"><h2>Two kinds of tracking</h2><div class="tracks">${tracks}</div></section>
+        ${performanceBlock()}
         <section class="block" id="overview-levels"><h2>From federal to woreda</h2>
           <p class="lead">A role is granted at one organization, for that organization alone or for everything below it. That is what lets a woreda enter data, its own validator check it, and the level above approve it.</p>
           <ol class="ladder">${levels}</ol>
