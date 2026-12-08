@@ -54,8 +54,8 @@ ATLAS.overview = {
     ["Woreda", "Where data starts. Some indicators already count woredas."]
   ],
   performance: {
-    headline: "Today the two kinds of data are linked by the indicator, not by a calculation.",
-    lead: "They share the same indicator, organization and period. No step was found that turns a time-series value into a performance score, so time-series data alone shows what was measured, not how well an organization did.",
+    headline: "Today the two kinds of data share an indicator, an organization and a period. No calculation between them was found.",
+    lead: "This section describes what was observed in the systems today. The ideas at the end are separate: they are proposals, not how it works now.",
     keys: [
       ["Same indicator", "One entry in the registry, used by both tracks."],
       ["Same organization", "The owner and the reporter are the same organization tree."],
@@ -67,8 +67,15 @@ ATLAS.overview = {
     ],
     calc: [
       { system: "classic", status: "Confirmed", text: "Score is actual divided by target times 100, capped at 100, for indicators where higher is better. Goal, policy area and organization scores are weighted averages of the scores below. A band gives the label and colour." },
-      { system: "portal", status: "Seen, formula not confirmed", text: "Stores a target and a performance value for each node and period, and the dashboards compare them. The exact scoring rule could not be checked." },
+      { system: "portal", status: "Seen, formula not confirmed", text: "Each period shows a target, a performance value and a Performance % with a status and colour bands. The percentage is returned by the server, so the rule could not be checked." },
       { system: "timeseries", status: "Seen", text: "Stores a target next to each value, but no score or band was seen." }
+    ],
+    observed: [
+      "The monitoring screens show Target, Performance and Performance % for each period, with a status and colour bands.",
+      "Performance % is returned by the server. The screens only display it, so the formula could not be checked.",
+      "None of the monitoring screens refer to time-series records or to a source record, so no automatic link was found in them.",
+      "On the indicator page, a Time-Series tab and a Monitoring tab sit side by side for the same indicator. They are two views, not one feeding the other.",
+      "One indicator seen has its source type set to Manual entry, which means its value is typed."
     ],
     checks: [
       "Pick one indicator that sits in both tracks, then one organization and one period.",
@@ -76,6 +83,7 @@ ATLAS.overview = {
       "Open the monitoring performance field. If someone can type it, it is not read from the time series.",
       "Check the indicator's source type. Manual entry means typed. Derived or Integration means calculated or pulled."
     ],
+    ideasNote: "These came from discussion. They describe what could be done and are not how the systems work today.",
     needs: [
       ["A target", "For the same indicator, organization and period. The monitoring record already has one."],
       ["One actual value", "Entered once and validated once. The monitoring performance should read the official time-series value instead of being typed again."],
@@ -101,6 +109,7 @@ ATLAS.overview = {
       independence: "Time-series values are validated at their source before they become official. Monitoring values are validated by the organization and approved by the parent. Whether the time-series check is independent of the reporter was not confirmed."
     },
     unknown: [
+      "Whether the server itself fills monitoring performance from time-series values. A link inside the server would not show in the screens.",
       "The score formula for indicators where lower is better.",
       "How child organizations roll up into a parent, and with which weights.",
       "The Portal's own M&E scoring rule."

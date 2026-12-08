@@ -156,21 +156,26 @@
     const checks = P.checks.map((c) => `<li>${esc(c)}</li>`).join("");
     const needs = P.needs.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join("");
     const list = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
+    const obs = (P.observed || []).map((x) => `<li>${esc(x)}</li>`).join("");
     return `<section class="block" id="overview-performance"><h2>Performance and time-series data</h2>
       <p class="lead">${esc(P.lead)}</p>
+      <h3 class="grp">How it works today</h3>
       <p class="verdict">${esc(P.headline)}</p>
       <h3 class="sub">What links them</h3><ul class="keys">${keys}</ul>
       <h3 class="sub">Two records, two jobs</h3><div class="sides2">${sides}</div>
       <h3 class="sub">How performance is calculated</h3><ul class="calc">${calc}</ul>
-      <h3 class="sub">How to tell whether they are connected</h3><ol class="checks">${checks}</ol>
-      <h3 class="sub">What it takes for time-series data to represent organization performance</h3><ol class="needs">${needs}</ol>
+      ${obs ? `<h3 class="sub">What the screens show about the link</h3><ul class="cautions">${obs}</ul>` : ""}
+      <h3 class="sub">How to check it yourself</h3><ol class="checks">${checks}</ol>
+      <h3 class="sub">Still to confirm in the source code</h3><ul class="cautions">${list(P.unknown)}</ul>
+      <h3 class="grp">Ideas to consider, not how it works today</h3>
+      ${P.ideasNote ? `<p class="note">${esc(P.ideasNote)}</p>` : ""}
+      <h3 class="sub">What it would take for time-series data to represent organization performance</h3><ol class="needs">${needs}</ol>
       <ul class="cautions">${list(P.cautions)}</ul>
       ${P.evidence ? `<h3 class="sub">Using time-series data as evidence</h3>
         <p class="lead">${esc(P.evidence.lead)}</p>
-        <div class="sides2"><div class="side2"><h4>It works when</h4><ul>${list(P.evidence.works)}</ul></div><div class="side2"><h4>It does not work when</h4><ul>${list(P.evidence.limits)}</ul></div></div>
-        <p class="rule"><b>Suggested rule.</b> ${esc(P.evidence.rule)}</p>
+        <div class="sides2"><div class="side2"><h4>It would work when</h4><ul>${list(P.evidence.works)}</ul></div><div class="side2"><h4>It would not work when</h4><ul>${list(P.evidence.limits)}</ul></div></div>
+        <p class="rule"><b>Possible rule.</b> ${esc(P.evidence.rule)}</p>
         <p class="note">${esc(P.evidence.independence)}</p>` : ""}
-      <h3 class="sub">Still to confirm in the source code</h3><ul class="cautions">${list(P.unknown)}</ul>
     </section>`;
   }
 

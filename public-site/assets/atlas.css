@@ -310,6 +310,7 @@ th { font-size: 14px; color: var(--ink-2); font-weight: 650; }
 
 /* performance and time-series section */
 .block h3.sub { margin-top: 30px; font-size: 18px; }
+.block h3.grp { margin-top: 48px; padding-top: 14px; border-top: 3px solid var(--ink); font-size: 22px; letter-spacing: -0.01em; }
 .verdict { margin-top: 16px; padding: 18px 20px; border-left: 6px solid var(--ink); background: var(--wash); border-radius: 0 var(--r-m) var(--r-m) 0; font-size: 20px; font-weight: 700; line-height: 1.35; max-width: 70ch; text-wrap: balance; }
 .keys { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border-top: 1px solid var(--rule); }
 .keys li { padding: 14px 18px 14px 0; display: grid; gap: 2px; align-content: start; }
