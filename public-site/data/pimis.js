@@ -13,7 +13,7 @@ ATLAS.systems.push({
   users: "Owning ministries prepare and report. MoNS reviews and decides. MoF allocates and releases money. Regions and auditors read.",
   gaps: "Stands alone: its own login, organizations, roles and results indicators. No link to the other systems was found. The Time-Series site keeps a short record for 17 major projects (energy, roads, irrigation) with investment, dates and progress, which overlaps in purpose with PIMIS. None of those projects was found in PIMIS, and the two share no code or identifier.",
 
-  size: [1190, 670],
+  size: [1190, 810],
   entities: [
     { id: "org", name: "Organization", sub: ["ministries, agencies, regions"], x: 20, y: 20, w: 220, h: 58,
       is: "The ministry or agency that owns a project, and the regions it is located in.",
@@ -60,9 +60,12 @@ ATLAS.systems.push({
     { id: "rank", name: "Project ranking", sub: ["100-point criteria set by MoNS"], x: 20, y: 590, w: 220, h: 58,
       is: "A score for each candidate project.",
       does: "Helps MoF decide which projects get budget." },
-    { id: "contractor", name: "Contractor", sub: ["contracts and ratings"], x: 330, y: 590, w: 220, h: 58,
-      is: "A company that works on public projects.",
-      does: "Builds a reputation from ministries' ratings that procurement can check." },
+    { id: "agreement", name: "Agreement", sub: ["contract or financing", "amount, dates, rating"], x: 330, y: 590, w: 220, h: 76, key: true,
+      is: "A contract or financing agreement recorded on a project before implementation starts.",
+      does: "Names the contractor (picked from the register), the amount in ETB, the signing date and the term. It is how a contractor is attached to a project, and the ministry rates the contractor on it." },
+    { id: "contractor", name: "Contractor", sub: ["company register entry", "reputation from ratings"], x: 330, y: 730, w: 220, h: 76,
+      is: "A company in the register: name, category, tax ID, licence, grade, contact details and an active flag.",
+      does: "Can be picked for new agreements while active. Its reputation is built from the ratings on its agreements (quality, time and cost) and procurement can check it." },
     { id: "lesson", name: "Lesson", sub: ["risk, issue or lesson learned"], x: 640, y: 590, w: 220, h: 58,
       is: "A recorded risk, issue or lesson, with how it was resolved.",
       does: "Lets new projects search what went wrong before." },
@@ -85,7 +88,9 @@ ATLAS.systems.push({
     ["ip", "progress", "reported against", { key: true }],
     ["progress", "review", "feeds", { lx: 905, ly: 444, anchor: "middle" }],
     ["rank", "budget", "guides"],
-    ["review", "lesson", "produces", { lx: 905, ly: 575, anchor: "middle" }]
+    ["review", "lesson", "produces", { lx: 905, ly: 575, anchor: "middle" }],
+    ["project", "agreement", "recorded on", { d: "M240,225C252,225 252,619 328,619", lx: 246, ly: 566, anchor: "end" }],
+    ["agreement", "contractor", "signed with", { key: true }]
   ],
 
   flows: [
@@ -107,11 +112,18 @@ ATLAS.systems.push({
       { who: "PIM Expert", title: "Screen", text: "Pass, not clear or fail on every question." },
       { who: "PIM Directorate", title: "Endorse", text: "Endorses the assessment or sends it back." },
       { who: "MoNS Higher Officials", title: "Decide", text: "Accept, accept as exempt, return or reject." }
+    ] },
+    { title: "Contractors and agreements", steps: [
+      { who: "Project Preparer", title: "Register the company", text: "On the Contractors page, if it isn't already listed. Only companies marked active can be picked." },
+      { who: "Project Preparer", title: "Record the agreement", text: "On the project's Agreements tab: pick the contractor, then add the amount, dates and reference. Done before implementation starts." },
+      { who: "Owning ministry", title: "Deliver the work", text: "Progress is reported each quarter against the cleared plan." },
+      { who: "Project Preparer", title: "Rate the contractor", text: "Quality, time and cost, a comment, and whether the ministry would hire it again. The rating can be changed." },
+      { who: "Procurement agency", title: "Check a bidder", text: "Sees the same record, including its reputation, when checking a bidder." }
     ] }
   ],
 
   roles: [
-    { family: "Owning ministry", name: "Project Preparer", text: "Prepares the concept note and signs it to the Planning Department." },
+    { family: "Owning ministry", name: "Project Preparer", text: "Prepares the concept note and signs it to the Planning Department. Also adds contractors, records agreements on a project and rates contractors." },
     { family: "Owning ministry", name: "Planning Department", text: "Checks quality and alignment with the sector plan; approves, returns or rejects." },
     { family: "Owning ministry", name: "Owner Higher Officials", text: "Reviews, signs and submits to MoNS within the open window, or returns." },
     { family: "Ministry of National Strategy", name: "MoNS Higher Officials", text: "Receives submissions, assigns them, and makes the final decision." },
@@ -133,7 +145,8 @@ ATLAS.systems.push({
     { group: "Pre-investment", name: "Budget and financing", uses: ["budget"], is: "MoF allocates budget after feasibility approval and follows releases and spending by fiscal year.", view: ["Approved, allocated, released, spent"], change: ["Allocate", "Defer", "Close"] },
     { group: "Project management", name: "Implementation plans", uses: ["ip"], is: "Stage 3 plans with MoNS's A, B or C opinion before works start.", view: ["Status counts"], change: ["Start an implementation plan", "Give opinion"] },
     { group: "Project management", name: "Warrant requests", uses: ["warrant", "budget"], is: "Monthly requests for funds that MoF approves or caps.", view: ["By status"], change: ["Request funds", "Approve or revise"] },
-    { group: "Project management", name: "Contractors", uses: ["contractor"], is: "Every company on public projects, with contracts held and ministry ratings.", view: ["Register", "Ratings"], change: ["Add contractor", "Rate"] },
+    { group: "Project management", name: "Contractors", uses: ["contractor", "agreement"], is: "The register of companies that work on public projects, with the agreements each has held and how ministries rated its work. A company is only registered here. It is attached to a project on that project's Agreements tab.", view: ["Search by name, tax ID, licence or grade", "Filter by category", "Sort by contracts or value", "Reputation"], change: ["Add or edit a contractor"] },
+    { group: "Project management", name: "Project management workspace", uses: ["project", "agreement", "contractor", "warrant"], is: "A project's own workspace, opened from the Project portfolio, with four tabs: Schedule, Work breakdown, Agreements and Warrants. The Agreements tab is where contractors are attached to the project and where its budget code is kept.", view: ["Schedule", "Work breakdown", "Agreements", "Warrants"], change: ["Add or edit an agreement", "Rate a contractor", "Save the budget code"] },
     { group: "Project management", name: "Adjustments and re-appraisal", uses: ["adj"], is: "Stage 4 cost or schedule changes. Above 30 percent cumulative increase needs re-appraisal.", view: ["Status counts"], change: ["Request an adjustment", "Review"] },
     { group: "Monitoring and evaluation", name: "Progress reports", uses: ["progress", "ip"], is: "Quarterly physical and financial progress against the cleared plan, by Ethiopian fiscal quarter.", view: ["Quarterly matrix", "Reports list"], change: ["Report progress", "Review"] },
     { group: "Monitoring and evaluation", name: "Mid-term reviews", uses: ["review"], is: "Stage 5 reviews during implementation, required for large projects.", view: ["Status counts"], change: ["Start a review", "Assess"] },
