@@ -23,11 +23,12 @@ ATLAS.bridges.push(
   ["timeseries:adm", "portal:uoa", "becomes a scoped role"],
   ["classic:org", "portal:org", "extends down to woreda"],
   ["classic:audit", "portal:aud", "becomes the Auditor's view"],
-  ["timeseries:aud", "portal:aud", "becomes the Auditor's view"]
+  ["timeseries:aud", "portal:aud", "becomes the Auditor's view"],
+  ["analytics:values", "timeseries:val", "reads live"]
 );
 
 ATLAS.overview = {
-  order: ["classic", "portal", "timeseries", "pimis"],
+  order: ["classic", "portal", "timeseries", "analytics", "pimis"],
   idea: {
     headline: "Define each indicator once, collect it where it happens, and trust it everywhere.",
     text: "A woreda enters its value. Its own validator checks it. The level above approves it. From then on the same number feeds the national scorecard and the national statistics, and can be shared with other institutions, without anyone retyping it."
@@ -113,6 +114,14 @@ ATLAS.overview = {
       "The score formula for indicators where lower is better.",
       "How child organizations roll up into a parent, and with which weights.",
       "The Portal's own M&E scoring rule."
+    ]
+  },
+  connections: {
+    lead: "Only links that were seen in the systems themselves are listed. Similar subject matter is not a link.",
+    items: [
+      { from: "analytics", to: "timeseries", status: "Live, read only", text: "15 of the 27 ready-made dashboards fetch indicator values from the Time-Series site each time they open. Nothing flows back." },
+      { from: "analytics", status: "Not found", text: "No dashboard reads from DPMES Classic, the National Portal or PIMIS. Two dashboards and the assistant use a separate data hub server that was not identified." },
+      { from: "pimis", status: "Not found", text: "No link to the other systems. None of the Time-Series site's major projects was found in PIMIS, and they share no code or identifier." }
     ]
   },
   notCarried: ["Admas AI assistant", "Classic score bands", "Time-Series projects"],

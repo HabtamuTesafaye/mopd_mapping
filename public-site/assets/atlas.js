@@ -126,7 +126,7 @@
     return `<section class="view" id="atlas" aria-labelledby="atlas-h">
       <div class="wrap intro">
         <h1 id="atlas-h">Find your way around ${A.systems.length} systems</h1>
-        <p>Each colour is one system and each box is one of its parts. Dashed lines show where a part lives in another system. Click a box to see what it is and what it does, or search for a page, role or part.</p>
+        <p>Each colour is one system and each box is one of its parts. Dashed lines show a link between systems: the same thing in another system, or data one system reads from another. Click a box to see what it is and what it does, or search for a page, role or part.</p>
       </div>
       <div class="atlas" id="atlasBox">
         <div class="finder">
@@ -141,11 +141,22 @@
         </div>
         <div class="key" aria-hidden="true">
           ${ORDER.map((id) => `<span><i style="--c:${SYS.get(id).color}"></i>${esc(SYS.get(id).name)}</span>`).join("")}
-          <span><i class="b"></i>Same thing in another system</span>
+          <span><i class="b"></i>Link to another system</span>
         </div>
         <svg id="map" role="group" aria-label="Map of all systems"></svg>
       </div>
     </section>`;
+  }
+
+  function connectionsBlock() {
+    const C = O.connections; if (!C) return "";
+    const rows = C.items.map((it) => {
+      const a = SYS.get(it.from), b = it.to ? SYS.get(it.to) : null;
+      const name = (s, id) => `<span class="csys" style="--c:${s ? s.color : "var(--ink-2)"}"><span class="sw" aria-hidden="true"></span>${esc(s ? s.name : id)}</span>`;
+      return `<li><span class="cpair">${name(a, it.from)}${b ? `<span class="carrow" aria-hidden="true">to</span>${name(b, it.to)}` : ""}</span><span class="cstat">${esc(it.status)}</span><p>${esc(it.text)}</p></li>`;
+    }).join("");
+    return `<section class="block" id="overview-connections"><h2>What is connected today</h2>
+      <p class="lead">${esc(C.lead)}</p><ul class="calc links">${rows}</ul></section>`;
   }
 
   function performanceBlock() {
@@ -204,6 +215,7 @@
           <p>${esc(O.idea ? O.idea.text : "")}</p>
         </div>
         <section class="block" id="overview-questions"><h2>What each system answers</h2><div class="qgrid">${cards}</div></section>
+        ${connectionsBlock()}
         <section class="block" id="overview-dots"><h2>Where each part ends up</h2>
           <p class="lead">Each row is one part of ${HUB ? esc(HUB.name) : "the hub"}, with the parts of the older systems that feed it. Click any box for details.</p>
           <div class="frame scroll"><svg id="dots" role="group" aria-label="Where each part of the older systems lives in the hub"></svg></div>

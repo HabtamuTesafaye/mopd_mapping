@@ -35,7 +35,7 @@ Live site: https://habtamutesafaye.github.io/mopd_mapping/
    - `pages`: `group`, `name`, `is`, `view`, `change`, and `uses` (entity ids the page works with).
    - `roles`: `name`, `text`, optional `family`.
 5. Add a `<script src="data/<your-id>.js"></script>` line in `index.html`, before `overview.js`.
-6. In `data/overview.js`, add `bridges` for parts that live in another system, for example `["newsys:indicator", "portal:ind", "joins the registry"]`, and add the id to `order`.
+6. In `data/overview.js`, add `bridges` for parts that live in another system, or for data one system reads from another, for example `["newsys:indicator", "portal:ind", "joins the registry"]`, and add the id to `order`.
 7. Preview locally (below), then commit and push.
 
 Keep the public files free of internal web addresses, API paths and real figures. The deploy stops if it finds `mopd.gov.et`, `mons.gov.et`, `/api/` paths or KPI codes.
