@@ -125,5 +125,5 @@ ATLAS.overview = {
     ]
   },
   notCarried: ["Admas AI assistant", "Classic score bands", "Time-Series projects"],
-  standalone: "PIMIS stands alone. No link to the other three systems was found: it has its own login, organizations, roles and indicators."
+  standalone: "PIMIS stands alone. No link to the other systems was found: it has its own login, organizations, roles and indicators."
 };

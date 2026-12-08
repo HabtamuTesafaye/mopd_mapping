@@ -11,7 +11,7 @@ ATLAS.systems.push({
   audience: "Ministries, MoNS investment reviewers, Ministry of Finance",
   summary: "Takes every federal public investment project through six stages, from concept note to ex post evaluation, with screening, budget allocation, monthly fund releases, quarterly progress and lessons learned.",
   users: "Owning ministries prepare and report. MoNS reviews and decides. MoF allocates and releases money. Regions and auditors read.",
-  gaps: "Stands alone: its own login, organizations, roles and results indicators. No link to the other three systems was found. The Time-Series site keeps a short record for 17 major projects (energy, roads, irrigation) with investment, dates and progress, which overlaps in purpose with PIMIS. None of those projects was found in PIMIS, and the two share no code or identifier.",
+  gaps: "Stands alone: its own login, organizations, roles and results indicators. No link to the other systems was found. The Time-Series site keeps a short record for 17 major projects (energy, roads, irrigation) with investment, dates and progress, which overlaps in purpose with PIMIS. None of those projects was found in PIMIS, and the two share no code or identifier.",
 
   size: [1190, 670],
   entities: [
