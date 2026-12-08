@@ -44,9 +44,9 @@ ATLAS.systems.push({
     { id: "kpirec", name: "KPI record", sub: ["same model name as Classic"], x: 340, y: 420, w: 240, h: 58, dash: true,
       is: "A model with the same name as Classic's value record.",
       does: "Evidence that the two older sites share a codebase." },
-    { id: "prj", name: "Project", sub: ["Energy, Irrigation, Road", "with sub-projects"], x: 640, y: 400, w: 290, h: 76,
-      is: "A directory of major projects with sub-projects.",
-      does: "Assigned to managers alongside categories. Not seen in the portal yet." }
+    { id: "prj", name: "Project", sub: ["3 groups: energy, roads, irrigation", "17 named major projects"], x: 640, y: 400, w: 290, h: 76,
+      is: "Three project groups (energy, roads, irrigation) with named major projects under them.",
+      does: "Each project has a typed-in record: investment amount, location, start and end dates, beneficiaries, plan, performance and percentage for two progress measures (they look like physical and financial), and major challenges. Overlaps in purpose with PIMIS project records, but no link to PIMIS was found. Not seen in the portal yet." }
   ],
   links: [
     ["top", "cat", "1 to many"], ["cat", "ind", "1 to many"], ["ind", "val", "1 to many", { key: true }],
@@ -87,8 +87,8 @@ ATLAS.systems.push({
     { group: "Data assets", name: "Categories", uses: ["cat"], is: "Category registry by topic, with indicator counts and links.", view: ["Filter by topic"], change: [] },
     { group: "Data assets", name: "Indicators", uses: ["ind"], is: "Indicator registry: code, title, unit and category.", view: ["Filters"], change: ["Add indicator", "Edit"] },
     { group: "Data entry", name: "Importer dashboard", uses: ["imp", "ind", "val"], is: "Where data enters. Only the Data Importer role sees it: upload files, preview, submit, propose indicators and follow submissions.", view: ["My submissions"], change: ["Upload and submit values", "Propose an indicator"] },
-    { group: "Workflow", name: "Projects", uses: ["prj"], is: "Project directory with sub-projects.", view: ["Project list"], change: ["Add", "Edit"] },
-    { group: "Workflow", name: "File archive", uses: ["doc"], is: "Documents with English and Amharic titles, topic, category, type and status.", view: ["Filter by topic"], change: ["Add", "Edit", "Delete"] },
+    { group: "Workflow", name: "Projects", uses: ["prj"], is: "Three project groups with their major projects. Opening one shows a record: investment, location, dates, plan and performance for two progress measures, and major challenges.", view: ["Project list", "Project record"], change: ["Add", "Edit", "Save a project record"] },
+    { group: "Workflow", name: "File archive", uses: ["doc"], is: "Documents with English and Amharic titles, topic, category, type and status. Empty when checked. Documents are tagged by topic and category, not by project.", view: ["Filter by topic"], change: ["Add", "Edit", "Delete"] },
     { group: "Governance", name: "User management", uses: ["mgr", "adm"], is: "Category Managers and the categories and projects each covers.", view: ["Staff directory"], change: ["Add a manager", "Edit"] },
     { group: "Governance", name: "Audit log", uses: ["aud"], is: "Changes by importers and managers, filterable by action, user type and model.", view: ["Filters"], change: [] }
   ],
